@@ -332,6 +332,12 @@
             font-family: 'Comfortaa', cursive;
         }
 
+        .nav-link:focus,
+        .nav-link:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
         .nav-link::after {
             content: '';
             position: absolute;
