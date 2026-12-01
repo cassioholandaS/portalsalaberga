@@ -798,6 +798,95 @@
             justify-content: space-between;
         }
 
+        .card-enhanced.event-card {
+            min-width: 0;
+            padding: 24px;
+        }
+
+        .event-card .btn-primary {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .projects-modal {
+            width: min(90vw, 560px);
+            max-width: none;
+            border: 0;
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .projects-modal::backdrop {
+            background: rgba(25, 35, 25, 0.6);
+            backdrop-filter: blur(3px);
+        }
+
+        .projects-modal.developers-modal {
+            width: min(96vw, 1180px);
+        }
+
+        .projects-modal.developers-modal .modal-content {
+            max-height: min(86vh, 820px);
+            overflow-y: auto;
+        }
+
+        .developers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .developer-project-card {
+            min-width: 0;
+            border: 1px solid rgba(127, 176, 105, 0.28);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(247, 243, 233, 0.92), rgba(255, 255, 255, 0.96));
+            padding: 18px 20px;
+            box-shadow: 0 8px 20px rgba(127, 176, 105, 0.08);
+        }
+
+        .developer-project-card h3 {
+            overflow-wrap: anywhere;
+            line-height: 1.28;
+            font-size: 1.05rem;
+        }
+
+        .developer-project-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .developer-project-status strong {
+            color: #4b5563;
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .developers-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .projects-modal.developers-modal {
+                width: 94vw;
+                max-height: 88vh;
+            }
+
+            .developers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .projects-modal.developers-modal .p-8 {
+                padding: 20px;
+            }
+        }
+
         .hover-scale {
             transition: transform 0.3s ease;
         }
@@ -1335,16 +1424,16 @@
                     <p class="text-xl text-gray-600 max-w-3xl mx-auto">Fique por dentro das oportunidades e eventos da nossa escola</p>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">                    
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-stretch">
 
                     
-                    <div class="card-enhanced p-8 hover-scale">
+                    <div class="card-enhanced event-card hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
                                 <p class="text-gray-600 font-medium">Junho, 2026</p>
                             </div>
                         </div>
@@ -1358,14 +1447,14 @@
                     
                     
                     
-                    <div class="card-enhanced p-8 hover-scale">
+                    <div class="card-enhanced event-card hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Sistema de seleção</h3>
-                                <p class="text-gray-600 font-medium">Previsão: Dezembro de 2026</p>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Sistema de seleção</h3>
+                                <p class="text-gray-600 font-medium">Previsão: Dezembro, 2026</p>
                             </div>
                         </div>
                         <p class="text-gray-700 mb-6 leading-relaxed">Sistema de seleção da EEEP Salaberga Torquato Gomes de Matos pra futuros alunos!</p>
@@ -1376,13 +1465,13 @@
 
 
                     
-                    <div class="card-enhanced p-8 hover-scale">
+                    <div class="card-enhanced event-card hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1395,13 +1484,13 @@
                     
                     
                     
-                    <div class="card-enhanced p-8 hover-scale">
+                    <div class="card-enhanced event-card hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-2xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1410,6 +1499,22 @@
                             <i class="fas fa-external-link-alt mr-2"></i> Acesse aqui
                         </a>
                     </div>     
+
+                    <div class="card-enhanced event-card hover-scale">
+                        <div class="flex items-center mb-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fas fa-code text-2xl text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Meus Primeiros Projetos</h3>
+                                <p class="text-gray-600 font-medium">01 de dezembro, 2026</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-6 leading-relaxed">Conheça os primeiros projetos desenvolvidos e acompanhe o início da minha jornada na área de tecnologia.</p>
+                        <button type="button" id="openProjectsModal" class="btn-primary w-full justify-center">
+                            <i class="fas fa-folder-open mr-2"></i> Ver projetos
+                        </button>
+                    </div>
                     
 <!--                      
                     
@@ -1513,6 +1618,29 @@
                 </div>
             </div>
         </section>
+
+        <dialog id="projectsModal" class="projects-modal developers-modal" aria-labelledby="projectsModalTitle">
+            <div class="p-8 modal-content">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-secondary rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-code text-xl text-white"></i>
+                        </div>
+                        <div>
+                            <h2 id="projectsModalTitle" class="font-bold text-2xl text-ceara-green">Meus Primeiros Projetos</h2>
+                            <p class="text-sm text-gray-500 mt-1">Novos desenvolvedores da turma</p>
+                        </div>
+                    </div>
+                    <button type="button" id="closeProjectsModal" class="text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="Fechar janela">
+                        &times;
+                    </button>
+                </div>
+                <div id="developersProjectsGrid" class="developers-grid mb-6" aria-live="polite"></div>
+                <button type="button" id="dismissProjectsModal" class="btn-primary w-full justify-center">
+                    Fechar
+                </button>
+            </div>
+        </dialog>
 
         <!-- Seção Galeria -->
         <section id="galeria" class="ghibli-section bg-ghibli-cream">
@@ -2265,6 +2393,76 @@
 
     <!-- Link para o JS do Swiper -->
     <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
+
+    <script>
+        const projectsModal = document.getElementById('projectsModal');
+        const openProjectsModalButton = document.getElementById('openProjectsModal');
+        const closeProjectsModalButton = document.getElementById('closeProjectsModal');
+        const dismissProjectsModalButton = document.getElementById('dismissProjectsModal');
+        const developersProjectsGrid = document.getElementById('developersProjectsGrid');
+
+        const newDevelopers = [
+            'ALEX PAULA QUEIROZ',
+            'ANA LETICIA MACIEIRA DA SILVA',
+            'ANTONIO ELANO FELIX DA SILVA',
+            'ANTONIO GILBERSON FERREIRA DO CARMO',
+            'ANTONIO MATHEUS DE SOUSA UCHOA',
+            'CAUAN ESTEVAM FERREIRA',
+            'CHARLES HENRIQUE DA SILVA JORDAO',
+            'DANIEL PEREIRA NUNES',
+            'DAVID RODRIGUES DA SILVA',
+            'DIMITRI BARBOZA FERREIRA',
+            'FRANCISCO GEAN HONORIO BRAGA',
+            'FRANCISCO KAUA GOMES DE FREITAS',
+            'GUSTAVO OLIVEIRA DA COSTA',
+            'HOMERO SOUSA DE ABREU',
+            'INGRIDY MARIA DE OLIVEIRA CAVALCANTE',
+            'ISAAC MORAIS MARQUES',
+            'JOSE CLAUDIO XAVIER MARTINS',
+            'JOSE RICARDO DE ASEVEDO ARRUDA',
+            'JOSE VITOR DA SILVA MACIEL',
+            'KAYO LEONARDO DA SILVA MOURA',
+            'LEVI SILVA DE SOUZA',
+            'LUCAS GABRIEL ARAUJO SANTOS',
+            'LUIS HENRIQUE LIMA JUCA',
+            'LUIS OTAVIO ESTEVES CAMPOS',
+            'LUIZ FERREIRA DE FRANCA NETO',
+            'LUIZ GUSTAVO LOPES DE ARAUJO',
+            'MARCIO VICTOR LEMOS RODRIGUES',
+            'MARIA CLARA DE SOUSA FREITAS',
+            'MARIA EDUARDA DA COSTA ANDRADE',
+            'MARIA JULIA DOS SANTOS LIMA',
+            'MARIA LETICIA SANTOS ROQUE',
+            'MARIA LUIZA MOREIRA DE SOUSA',
+            'MARIA VITORIA FERREIRA DA SILVA',
+            'MATHEUS ALVES BEZERRA',
+            'PEDRO LAURO GALVAO OLIVEIRA',
+            'PEDRO LUCAS DA SILVA PRADO',
+            'RAEL CHRYSTIAN BARBOSA AZEVEDO',
+            'SOPHIA RODRIGUES PINHEIRO CORREIA',
+            'THYAGO GABRIEL BORDIN MACHADO',
+            'YASMIM ANDRADE MEDEIROS'
+        ];
+
+        developersProjectsGrid.innerHTML = newDevelopers.map((name) => `
+            <article class="developer-project-card">
+                <h3 class="font-bold text-ceara-green">Projeto em breve</h3>
+                <span class="developer-project-status">
+                    <i class="fas fa-folder-open text-ghibli-peach"></i>
+                    Dev: <strong>${name}</strong>
+                </span>
+            </article>
+        `).join('');
+
+        openProjectsModalButton.addEventListener('click', () => projectsModal.showModal());
+        closeProjectsModalButton.addEventListener('click', () => projectsModal.close());
+        dismissProjectsModalButton.addEventListener('click', () => projectsModal.close());
+        projectsModal.addEventListener('click', (event) => {
+            if (event.target === projectsModal) {
+                projectsModal.close();
+            }
+        });
+    </script>
 
     <script>
         // Inicialização do Swiper para parceiros
