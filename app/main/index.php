@@ -714,6 +714,14 @@
         *:focus {
             outline: 2px solid #F4A261;
             outline-offset: 2px;
+        }
+
+        #closeProjectsModal:focus,
+        #closeProjectsModal:focus-visible,
+        #closeProjectsModal:active {
+            outline: none;
+            outline-offset: 0;
+            box-shadow: none;
             border-radius: 4px;
         }
 
@@ -818,9 +826,16 @@
             width: min(90vw, 560px);
             max-width: none;
             border: 0;
+            outline: none;
             border-radius: 20px;
             padding: 0;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .projects-modal:focus,
+        .projects-modal:focus-visible {
+            outline: none;
+            outline-offset: 0;
         }
 
         .projects-modal::backdrop {
@@ -841,9 +856,6 @@
         }
 
         .projects-modal.developers-modal .modal-header {
-            position: sticky;
-            top: 0;
-            z-index: 10;
             background: #ffffff;
             padding-top: 4px;
             padding-bottom: 12px;
@@ -1078,7 +1090,6 @@
         isScrolled: false,
         activeSection: 'home',
         accessibilityOpen: false,
-        fontSize: 'normal',
         
         init() {
             window.addEventListener('scroll', () => {
@@ -1107,23 +1118,6 @@
                     document.body.style.overflow = '';
                 }
             });
-        },
-        
-        increaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'large';
-            else if (this.fontSize === 'small') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        decreaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'small';
-            else if (this.fontSize === 'large') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        resetFontSize() {
-            this.fontSize = 'normal';
-            document.documentElement.style.fontSize = '16px';
         }
     }"
         class="ghibli-header sticky top-0 z-50 w-full transition-all duration-300"
@@ -1974,7 +1968,53 @@
     </footer>
 
     <!-- Botão Fixo de Acessibilidade -->
-    <div class="fixed bottom-6 right-6 z-50" x-data="{ accessibilityOpen: false }">
+    <div class="fixed bottom-6 right-6 z-50" x-data="{
+        accessibilityOpen: false,
+        fontSize: 16,
+        isReading: false,
+        init() {
+            const savedSize = Number(localStorage.getItem('salabergaFontSize'));
+            if (savedSize) this.fontSize = Math.min(24, Math.max(12, savedSize));
+            this.applyFontSize();
+            this.applyTheme(localStorage.getItem('salabergaContrastTheme') || 'original');
+        },
+        changeFontSize(amount) {
+            this.fontSize = Math.min(24, Math.max(12, this.fontSize + amount));
+            this.applyFontSize();
+        },
+        resetFontSize() {
+            this.fontSize = 16;
+            this.applyFontSize();
+        },
+        applyFontSize() {
+            document.documentElement.style.fontSize = this.fontSize + 'px';
+            localStorage.setItem('salabergaFontSize', this.fontSize);
+        },
+        toggleScreenReader() {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                alert('Seu navegador não oferece suporte à leitura de voz.');
+                return;
+            }
+            if (this.isReading) {
+                window.speechSynthesis.cancel();
+                this.isReading = false;
+                return;
+            }
+            const content = (document.querySelector('main') || document.body).innerText.trim();
+            if (!content) return;
+            const utterance = new SpeechSynthesisUtterance(content);
+            utterance.lang = 'pt-BR';
+            utterance.onend = () => { this.isReading = false; };
+            utterance.onerror = () => { this.isReading = false; };
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+            this.isReading = true;
+        },
+        applyTheme(theme) {
+            document.body.style.filter = theme === 'monochrome' ? 'grayscale(100%)' : 'none';
+            localStorage.setItem('salabergaContrastTheme', theme);
+        }
+    }">
         <!-- O botão circular -->
         <button @click="accessibilityOpen = !accessibilityOpen"
                 class="w-14 h-14 bg-ghibli-green rounded-full shadow-lg flex items-center justify-center text-white hover:bg-ghibli-sage transition-colors duration-300 magical-glow"
@@ -1996,31 +2036,23 @@
             <div class="px-4 py-2 border-b border-ghibli-sage/20">
                 <span class="block text-sm font-semibold mb-2 text-ghibli-forest">Tamanho do Texto</span>
                 <div class="flex gap-2">
-                    <button @click="decreaseFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Diminuir tamanho do texto">
+                    <button @click="changeFontSize(-2)" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Diminuir tamanho do texto">
                         <i class="fas fa-a text-sm"></i><b class="text-xs">-</b>
                     </button>
                     <button @click="resetFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Tamanho padrão do texto">
                         <i class="fas fa-a"></i>
                     </button>
-                    <button @click="increaseFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Aumentar tamanho do texto">
+                    <button @click="changeFontSize(2)" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Aumentar tamanho do texto">
                         <i class="fas fa-a text-lg"></i><b class="text-xs">+</b>
                     </button>
                 </div>
             </div>
 
-            <button class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
+            <button @click="toggleScreenReader()" :aria-pressed="isReading" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
                 <i class="fas fa-ear-listen"></i>
-                <span>Leitor de Tela</span>
+                <span x-text="isReading ? 'Parar leitor de tela' : 'Leitor de Tela'"></span>
             </button>
 
-            <button class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200">
-                <div class="flex items-center gap-2">
-                    <i class="fas fa-circle-half-stroke"></i>
-                    <span>Temas de Contraste</span>
-                </div>
-                <i class="fas fa-chevron-right text-xs"></i>
-            </button>
-             <!-- Opções de tema de contraste adicionadas aqui -->
              <div x-data="{ contrastThemeOpen: false }" class="relative">
                 <button @click="contrastThemeOpen = !contrastThemeOpen" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200" aria-expanded="contrastThemeOpen">
                     <div class="flex items-center gap-2">
@@ -2349,34 +2381,6 @@
                         navLink.classList.add('active');
                     }
                 }
-            });
-        });
-
-        // Aplicar temas de acessibilidade
-        function applyTheme(theme) {
-            const html = document.documentElement;
-
-            html.classList.remove('theme-monochrome');
-
-            switch (theme) {
-                case 'monochrome':
-                    html.classList.add('theme-monochrome');
-                    document.body.style.filter = 'grayscale(100%)';
-                    break;
-                case 'original':
-                default:
-                    document.body.style.filter = 'none';
-                    break;
-            }
-        }
-
-        // Inicializar botões de tema
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('[data-theme]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const theme = this.getAttribute('data-theme');
-                    applyTheme(theme);
-                });
             });
         });
 
