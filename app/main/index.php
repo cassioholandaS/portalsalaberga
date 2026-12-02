@@ -830,11 +830,23 @@
 
         .projects-modal.developers-modal {
             width: min(96vw, 1180px);
+            max-height: 90vh;
         }
 
         .projects-modal.developers-modal .modal-content {
-            max-height: min(86vh, 820px);
+            max-height: calc(90vh - 32px);
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+        }
+
+        .projects-modal.developers-modal .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #ffffff;
+            padding-top: 4px;
+            padding-bottom: 12px;
         }
 
         .developers-grid {
@@ -853,6 +865,7 @@
         }
 
         .developer-project-card.has-project {
+            cursor: pointer;
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
@@ -864,8 +877,16 @@
 
         .developer-project-link {
             display: block;
+            height: 100%;
             color: inherit;
             text-decoration: none;
+        }
+
+        .developer-project-link:focus,
+        .developer-project-link:focus-visible,
+        .developer-project-link:active {
+            outline: none;
+            box-shadow: none;
         }
 
         .developer-project-card h3 {
@@ -1522,7 +1543,7 @@
                         </a>
                     </div>     
 
-                    <div class="card-enhanced event-card hover-scale">
+                    <div id="primeiros-projetos" class="card-enhanced event-card hover-scale">
                         <div class="flex items-center mb-6">
                             <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
                                 <i class="fas fa-code text-2xl text-white"></i>
@@ -1643,7 +1664,7 @@
 
         <dialog id="projectsModal" class="projects-modal developers-modal" aria-labelledby="projectsModalTitle">
             <div class="p-8 modal-content">
-                <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="modal-header flex items-start justify-between gap-4 mb-5">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 bg-gradient-secondary rounded-full flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-code text-xl text-white"></i>
@@ -1658,9 +1679,6 @@
                     </button>
                 </div>
                 <div id="developersProjectsGrid" class="developers-grid mb-6" aria-live="polite"></div>
-                <button type="button" id="dismissProjectsModal" class="btn-primary w-full justify-center">
-                    Fechar
-                </button>
             </div>
         </dialog>
 
@@ -2420,7 +2438,6 @@
         const projectsModal = document.getElementById('projectsModal');
         const openProjectsModalButton = document.getElementById('openProjectsModal');
         const closeProjectsModalButton = document.getElementById('closeProjectsModal');
-        const dismissProjectsModalButton = document.getElementById('dismissProjectsModal');
         const developersProjectsGrid = document.getElementById('developersProjectsGrid');
 
         const newDevelopers = [
@@ -2599,11 +2616,9 @@
 
             if (project) {
                 return `
-                    <article class="developer-project-card has-project">
-                        <a class="developer-project-link" href="${encodeURI(project.url)}" target="_blank" rel="noopener">
-                            ${cardContent}
-                        </a>
-                    </article>
+                    <a class="developer-project-card developer-project-link has-project" href="${encodeURI(project.url)}">
+                        ${cardContent}
+                    </a>
                 `;
             }
 
@@ -2614,14 +2629,30 @@
             `;
         }).join('');
 
+        developersProjectsGrid.addEventListener('click', (event) => {
+            if (event.target.closest('.developer-project-link')) {
+                sessionStorage.removeItem('primeiroProjetoPreviousPage');
+            }
+        });
+
         openProjectsModalButton.addEventListener('click', () => projectsModal.showModal());
         closeProjectsModalButton.addEventListener('click', () => projectsModal.close());
-        dismissProjectsModalButton.addEventListener('click', () => projectsModal.close());
         projectsModal.addEventListener('click', (event) => {
             if (event.target === projectsModal) {
                 projectsModal.close();
             }
         });
+
+        if (sessionStorage.getItem('openPrimeirosProjetosModal') === '1') {
+            sessionStorage.removeItem('openPrimeirosProjetosModal');
+            window.addEventListener('load', () => {
+                const projectsCard = document.getElementById('primeiros-projetos');
+                projectsCard?.scrollIntoView({ block: 'center' });
+                if (!projectsModal.open) {
+                    projectsModal.showModal();
+                }
+            });
+        }
     </script>
 
     <script>
