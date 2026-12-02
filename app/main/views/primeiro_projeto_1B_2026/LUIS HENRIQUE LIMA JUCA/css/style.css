@@ -1,0 +1,56 @@
+body {
+  background-color: #383838;
+  color: #ffffff;
+  font-family: 'Courier New', Courier, monospace;
+  text-align: center; /* Isso aqui joga o texto e as coisas para o meio da tela */
+}
+
+h1 {
+  font-size: 40px;
+  text-transform: uppercase;
+}
+
+img {
+  border: 4px solid #ffffff;
+  margin: 10px;
+}
+
+p {
+  font-size: 18px;
+  margin-top: 25px;
+  margin-bottom: 25px;
+}
+
+.botao {
+  display: block;
+  width: 280px;
+  margin: 10px auto; /* O 'auto' nas pontas é o que centraliza os botões quadrados no meio */
+  padding: 15px;
+  background-color: #4d4d4d;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.botao:hover {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.grade-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.grade-fotos img {
+  width: 260px;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 0;
+}

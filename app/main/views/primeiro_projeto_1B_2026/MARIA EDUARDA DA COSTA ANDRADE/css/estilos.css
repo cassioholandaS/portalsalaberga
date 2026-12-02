@@ -1,0 +1,75 @@
+/* Configurações gerais da página */
+body {
+font-family: Arial, sans-serif;
+
+margin: 0;
+padding: 0;
+background-color: #fdfbf7;
+color: #4a4a4a;
+}
+
+/* Cabeçalho e Menu de Navegação */
+header {
+background-color: #d4a373;
+padding: 20px;
+text-align: center;
+}
+
+header h1 {
+color: #ffffff;
+margin: 0 0 10px 0;
+font-size: 28px;
+}
+
+nav a {
+
+color: #ffffff;
+text-decoration: none;
+margin: 0 10px;
+font-weight: bold;
+font-size: 14px;
+}
+
+nav a:hover {
+text-decoration: underline;
+}
+
+/* Conteúdo Principal */
+main {
+max-width: 800px;
+margin: 30px auto;
+padding: 20px;
+background-color: #ffffff;
+border-radius: 8px;
+box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+text-align: center;
+
+}
+
+main h2 {
+color: #bc6c25;
+}
+
+/* Estilo para as imagens */
+main img
+{max-width: 100%;
+width: 300px;
+height: auto;
+border-radius: 8px;
+margin: 15px 0;
+box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+main p {
+font-size: 16px;
+line-height: 1.6;
+}
+
+
+/* Rodapé */
+footer {
+text-align: center;
+padding: 15px;
+background-color: #283618;
+color: #ffffff;
+width: 100%} 

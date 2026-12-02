@@ -1,0 +1,58 @@
+body {
+    background-color: #d6d6d6;
+    color: #222;
+    font-family: Arial;
+    margin: 0;
+}
+
+header {
+    background-color: #555;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+nav {
+    background-color: #888;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+nav a:hover {
+    color: black;
+}
+
+main {
+    background-color: #eee;
+    margin: 20px;
+    padding: 20px;
+}
+
+h2 {
+    color: #444;
+}
+
+section {
+    background-color: #ccc;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.galeria img {
+    width: 250px;
+    height: 170px;
+    margin: 10px;
+}
+
+footer {
+    background-color: #555;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}

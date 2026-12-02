@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>lista de jogos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+   <a href="index.html">home</a>
+   <a href="lista-de-jogos.html">lista de jogos</a>
+</nav>
+
+<aside>
+  <h2>categorias</h2>
+  <label><input type="checkbox" value="tiro">tiro</label>
+  <label><input type="checkbox" value="corrida">corrida</label>
+  <label><input type="checkbox" value="mundo-aberto">mundo aberto</label>
+
+  <h2>plataformas</h2>
+  <label><input type="checkbox" value="xbox">Xbox</label>
+  <label><input type="checkbox" value="nintendo">nintendo</label>
+  <label><input type="checkbox" value="pc">PC</label>
+</aside>
+
+<div class="jogos">
+  <a href="paginas.html/CS2.html" data-tags="tiro pc"><img src="imagens/c2.jpg" alt="CS2"></a>
+  <a href="paginas.html/Horizon 5.html" data-tags="corrida mundo-aberto xbox pc"><img src="imagens/carro.webp" alt="horizon 5"></a>
+  <a href="paginas.html/Elden Ring.html" data-tags="mundo-aberto xbox pc"><img src="imagens/elden-ring.png" alt="elden ring"></a>
+  <a href="paginas.html/Mario Kart 8.html" data-tags="corrida nintendo"><img src="imagens/mario.jpg" alt="mario"></a>
+</div>
+
+<script>
+const checks = document.querySelectorAll("aside input");
+const jogos = document.querySelectorAll(".jogos a");
+
+checks.forEach(c => c.onchange = () => {
+  const marcados = [...checks].filter(c => c.checked).map(c => c.value);
+  jogos.forEach(j => {
+    const tags = j.dataset.tags.split(" ");
+    j.hidden = !marcados.every(m => tags.includes(m));
+  });
+});
+</script>
+</body>
+</html>

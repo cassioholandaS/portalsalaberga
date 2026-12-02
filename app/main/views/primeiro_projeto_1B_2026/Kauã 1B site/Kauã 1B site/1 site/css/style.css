@@ -1,0 +1,8 @@
+.botao {
+    display: inline-block;
+    background-color: #222;
+    color: white;
+    padding: 12px 25px;
+    margin: 5px;
+    border-radius: 10px;
+    text-decoration: none; }

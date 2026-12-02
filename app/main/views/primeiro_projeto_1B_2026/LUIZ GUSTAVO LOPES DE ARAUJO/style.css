@@ -1,0 +1,160 @@
+ 
+ *{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0%;
+ }
+
+ body{
+    font-family: Arial, sans-serif;
+    background-color: #141a1f;
+    color: #e5e5e5;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-areas:
+    "nav nav"
+    "aside main";
+    gap: 24px;
+    padding: 24px;
+    min-height: 100vh;
+ }
+
+ nav{
+    grid-area: nav;
+    display: flex;
+    gap: 24px;
+ }
+
+ nav a{
+    color: #bbb;
+    text-decoration: none;
+ }
+
+ nav a:hover{
+    color: #19becd;
+ }
+
+ aside{
+    grid-area: aside;
+    background: #1f262d;
+    border-radius: 16px;
+    padding: 20px;
+    align-self: start;
+ }
+
+ aside label{
+    display: block;
+    font-size:16px;
+    margin-bottom: 12px;
+ }
+
+ aside input{
+    accent-color: #19becd;
+    margin-right: 8px;
+ }
+
+ main{
+   grid-area: main;
+   gap: 24px;
+   align-items: start; 
+ }
+ 
+ .banner img{
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;   
+ }
+
+ .batao-de-jogo{
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   width: 200px;
+ }
+
+ button{
+  color: white;
+  background-color: #252525;
+  border: 1px solid #444;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0,3s ease;
+ }
+
+ .cs2:hover{
+   background-color: #e6a817;
+   box-shadow: 0 0 15px #e6a817;
+   transform: scale(1.05);
+ }
+
+ .mario:hover{
+   background-color: #e63946;
+   box-shadow: 0 0 15px #e63946;
+   transform: scale(1.05);
+ }
+ 
+ .elden:hover{
+   background-color: #9b873e;
+   box-shadow: 0 0 15px #9b873e;
+   transform: scale(1.05);
+ }
+
+ button:active{
+   transform: scale(0,95);
+ }
+ 
+h1, h2 {
+            color: #00adee;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        ul {
+            list-style: square;
+            padding-left: 20px;
+        }
+        .tag {
+            display: inline-block;
+            background-color: #3a3a3a;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 5px;
+            color: #fff;
+        }
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #7cd67c;
+        }
+img{
+   display: block;
+   width: 220;
+   max-width: 600px;
+   height: 220px;
+   object-fit: cover;
+   margin: 0 auto 20px;
+   border-radius: 10px;
+   
+}
+.jogos{
+   display: grid;
+   grid-template-columns: repeat(auto-fill,minmax(180px, 1fr));
+   gap: 12px;
+   transform: translateY(-40px);
+}
+
+.jogos img{
+   width: 100%;
+   aspect-ratio: 1;
+   object-fit: contain;
+   border-radius: 10px;
+
+}
+        .container{
+         background: rgba(0,0,0,0.7);
+         padding: 20px;
+         border-radius: 10px;
+        }
+       

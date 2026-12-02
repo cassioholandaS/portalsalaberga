@@ -1,0 +1,18 @@
+body {
+    background-color: #f0f0f0;
+    color: #43508b;
+    font-family: Arial, sans-serif;
+}
+
+h1 {
+    color: #0d2b66;
+}
+
+h2 {
+    color: #d93800;
+}
+
+a {
+    color: #0b1c3d;
+    font-weight: bold;
+}

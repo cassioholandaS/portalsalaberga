@@ -1,0 +1,116 @@
+body {
+	text-align: center;
+    background-color: #E6D6F5;
+ }
+@import url('../fonts/https://www.dafont.com/pt/magic-sound.font');
+.botao {
+	display: inline-block;
+    background-color:#9671B5;
+    color: #F5EBD5;
+    padding: 20px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.lista-albuns {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.albuns {
+    background-color: #b9d5f8;
+    padding: 25px;
+    border-radius: 12px;
+    width: 220px;
+    border: 1px solid #393348;
+    transition: transform 0.3s;
+}
+
+.albuns img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+.albuns:hover {
+    transform: translateY(-5px);
+}
+
+
+.albuns {
+    color: #062246;
+}
+
+.albuns p {
+    color: #062246;
+    font-size: 10px;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+
+.fonte-silkscreen {
+    font-family: 'Silkscreen', cursive;
+    font-weight: 400;
+	    font-size: 20px
+}
+
+
+.fonte-silkscreen-negrito {
+    font-family: 'Silkscreen', cursive;
+    font-weight: 700;
+}
+section {
+    padding: 20px 30px;
+    text-align: center;
+}
+
+section h2 {
+    margin-bottom: 25px;
+    color: #062246;
+}
+
+section p {
+  color: #062246;
+}
+
+.lista-albuns {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.albuns {
+    background-color: #9671B5;
+    padding: 15px;
+    border-radius: 12px;
+    width: 70%;
+    max-width: 500px;
+    height: auto;
+    border: 1px solid #D6C4A8;
+    transition: transform 0.3s;
+}
+
+.albuns img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+.albuns:hover {
+    transform: translateY(-5px);
+}
+
+
+.albuns h3 {
+    color: #9671B5;
+}
+
+.albuns p {
+    color: #9671B5;
+    font-size: 15px;
+}

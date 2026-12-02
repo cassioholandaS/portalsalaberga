@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'Sci Fied 2002';
+  src: url('../CSS/fonts/scifi2k2.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Sci Fied 2002 Ultra';
+  src: url('../CSS/fonts/scifi2ku.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+body{
+  background-image: url('../IMG/upamaa3qo7ge1.png');
+  background-size: cover;
+  background-position: center;
+}
+
+h1
+{
+    
+    color:#ffffff;
+    font-size: 90px;
+    text-align: center;
+    font-family: 'Sci Fied 2002 Ultra', sans-serif;
+    
+    
+}
+
+h2
+{
+    color:#ffffff;
+    font-family: 'Sci Fied 2002', sans-serif;
+    font-size: 40px;
+    text-align: center;
+    font-family: 'Sci Fied 2002', sans-serif;
+    
+    
+}
+
+.frase1
+{
+ color: #ffffff;
+ font-size: 25px;
+ text-align: center;
+}

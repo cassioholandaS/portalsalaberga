@@ -852,6 +852,22 @@
             box-shadow: 0 8px 20px rgba(127, 176, 105, 0.08);
         }
 
+        .developer-project-card.has-project {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .developer-project-card.has-project:hover {
+            transform: translateY(-3px);
+            border-color: rgba(127, 176, 105, 0.65);
+            box-shadow: 0 12px 24px rgba(127, 176, 105, 0.16);
+        }
+
+        .developer-project-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }
+
         .developer-project-card h3 {
             overflow-wrap: anywhere;
             line-height: 1.28;
@@ -2450,15 +2466,153 @@
             'YASMIM ANDRADE MEDEIROS'
         ];
 
-        developersProjectsGrid.innerHTML = newDevelopers.map((name) => `
-            <article class="developer-project-card">
-                <h3 class="font-bold text-ceara-green">Projeto em breve</h3>
+        const studentProjects = {
+            'DAVID RODRIGUES DA SILVA': {
+                title: 'Curiosidades da saga GTA',
+                url: './views/primeiro_projeto_1B_2026/DAVID RODRIGUES DA SILVA/HTML (CLIQUE AQUI)/David Rodrigues da Silva.html'
+            },
+            'DIMITRI BARBOZA FERREIRA': {
+                title: 'Sapatos',
+                url: './views/primeiro_projeto_1B_2026/DIMITRI BARBOZA FERREIRA/id2.html'
+            },
+            'FRANCISCO GEAN HONORIO BRAGA': {
+                title: 'Vida leve',
+                url: './views/primeiro_projeto_1B_2026/FRANCISCO GEAN HONÓRIO BRAGA/index.html'
+            },
+            'GUSTAVO OLIVEIRA DA COSTA': {
+                title: 'Frutiger Aero',
+                url: './views/primeiro_projeto_1B_2026/Frutiger Aero (Gustavo O.)/Páginas/1. Pagina Inicial.html'
+            },
+            'ANTONIO GILBERSON FERREIRA DO CARMO': {
+                title: 'Projeto Gilberson',
+                url: './views/primeiro_projeto_1B_2026/gilberson 1°Bi/index.html.inicial/páginas/index..html'
+            },
+            'HOMERO SOUSA DE ABREU': {
+                title: 'Projeto 152',
+                url: './views/primeiro_projeto_1B_2026/HOMERO SOUSA DE ABREU/152/index.html'
+            },
+            'INGRIDY MARIA DE OLIVEIRA CAVALCANTE': {
+                title: 'My little animals',
+                url: './views/primeiro_projeto_1B_2026/INGRIDY MARIA DE OLIVEIRA CAVALCANTE/Pudim.html'
+            },
+            'JOSE CLAUDIO XAVIER MARTINS': {
+                title: 'Mundo dos Carros',
+                url: './views/primeiro_projeto_1B_2026/JOSE CLAUDIO XAVIER MARTINS/jose claudio xavier martins/index.html'
+            },
+            'FRANCISCO KAUA GOMES DE FREITAS': {
+                title: 'Jogos',
+                url: './views/primeiro_projeto_1B_2026/Kauã 1B site/Kauã 1B site/1 site/index/index.html'
+            },
+            'KAYO LEONARDO DA SILVA MOURA': {
+                title: 'BCB',
+                url: './views/primeiro_projeto_1B_2026/KAYO LEONARDO DA SILVA MOURA/página-inicial.html'
+            },
+            'LEVI SILVA DE SOUZA': {
+                title: 'Projeto',
+                url: './views/primeiro_projeto_1B_2026/LEVI SILVA DE SOUZA/pagina/index.html'
+            },
+            'LUCAS GABRIEL ARAUJO SANTOS': {
+                title: 'A Origem do Futebol',
+                url: './views/primeiro_projeto_1B_2026/LUCAS GABRIEL ARAUJO SANTOS/index.html'
+            },
+            'LUIS HENRIQUE LIMA JUCA': {
+                title: 'Neymar',
+                url: './views/primeiro_projeto_1B_2026/LUIS HENRIQUE LIMA JUCA/index.html'
+            },
+            'LUIS OTAVIO ESTEVES CAMPOS': {
+                title: 'Projeto do Luis Otavio',
+                url: './views/primeiro_projeto_1B_2026/LUIS OTAVIO ESTEVES CAMPOS/index.html/site.html'
+            },
+            'LUIZ FERREIRA DE FRANCA NETO': {
+                title: 'Trabalho feito por Luiz Neto',
+                url: './views/primeiro_projeto_1B_2026/LUIZ FERREIRA DE FRANCA NETO/index.html'
+            },
+            'LUIZ GUSTAVO LOPES DE ARAUJO': {
+                title: 'Lista de jogos',
+                url: './views/primeiro_projeto_1B_2026/LUIZ GUSTAVO LOPES DE ARAUJO/index.html'
+            },
+            'MARCIO VICTOR LEMOS RODRIGUES': {
+                title: 'O mundo da inteligencia artificial',
+                url: './views/primeiro_projeto_1B_2026/MARCIO VICTOR LEMOS RODRIGUES/index marcio.html'
+            },
+            'MARIA CLARA DE SOUSA FREITAS': {
+                title: 'Elementos da natureza',
+                url: './views/primeiro_projeto_1B_2026/MARIA CLARA DE SOUSA FREITAS/clara.html'
+            },
+            'MARIA EDUARDA DA COSTA ANDRADE': {
+                title: 'Delicias da Val',
+                url: './views/primeiro_projeto_1B_2026/MARIA EDUARDA DA COSTA ANDRADE/index.html'
+            },
+            'MARIA JULIA DOS SANTOS LIMA': {
+                title: 'Vozes do Brasil',
+                url: './views/primeiro_projeto_1B_2026/MARIA JULIA DOS SANTOS LIMA/index.html'
+            },
+            'MARIA VITORIA FERREIRA DA SILVA': {
+                title: 'Explorar o Ceara',
+                url: './views/primeiro_projeto_1B_2026/MARIA VITORIA FERREIRA DA SILVA/index.html'
+            },
+            'MATHEUS ALVES BEZERRA': {
+                title: 'Academia ThaiJiu',
+                url: './views/primeiro_projeto_1B_2026/MATHEUS ALVES BEZERRA/Thaijiu.html'
+            },
+            'PEDRO LAURO GALVAO OLIVEIRA': {
+                title: 'Capcom',
+                url: './views/primeiro_projeto_1B_2026/PEDRO LAURO GALVAO OLIVEIRA/site/site.html'
+            },
+            'PEDRO LUCAS DA SILVA PRADO': {
+                title: 'Enola Holmes',
+                url: './views/primeiro_projeto_1B_2026/PEDRO LUCAS DA SILVA PRADO/HTML/index.html'
+            },
+            'RAEL CHRYSTIAN BARBOSA AZEVEDO': {
+                title: 'Futebol',
+                url: './views/primeiro_projeto_1B_2026/RAEL CHRYSTIAN BARBOSA AZEVEDO/index.html'
+            },
+            'SOPHIA RODRIGUES PINHEIRO CORREIA': {
+                title: 'Uma viagem aos anos 2000',
+                url: './views/primeiro_projeto_1B_2026/SOPHIA RODRIGUES PINHEIRO CORREIA/index.html'
+            },
+            'THYAGO GABRIEL BORDIN MACHADO': {
+                title: 'DOLPHIN',
+                url: './views/primeiro_projeto_1B_2026/THYAGO GABRIEL BORDIN MACHADO/index.html'
+            },
+            'YASMIM ANDRADE MEDEIROS': {
+                title: 'Transformers',
+                url: './views/primeiro_projeto_1B_2026/YASMIM ANDRADE MEDEIROS/index.html'
+            }
+        };
+
+        const normalizeName = (name) => name
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim()
+            .toUpperCase();
+
+        developersProjectsGrid.innerHTML = newDevelopers.map((name) => {
+            const project = studentProjects[normalizeName(name)];
+            const cardContent = `
+                <h3 class="font-bold text-ceara-green">${project ? project.title : 'Projeto em breve'}</h3>
                 <span class="developer-project-status">
                     <i class="fas fa-folder-open text-ghibli-peach"></i>
                     Dev: <strong>${name}</strong>
                 </span>
-            </article>
-        `).join('');
+            `;
+
+            if (project) {
+                return `
+                    <article class="developer-project-card has-project">
+                        <a class="developer-project-link" href="${encodeURI(project.url)}" target="_blank" rel="noopener">
+                            ${cardContent}
+                        </a>
+                    </article>
+                `;
+            }
+
+            return `
+                <article class="developer-project-card">
+                    ${cardContent}
+                </article>
+            `;
+        }).join('');
 
         openProjectsModalButton.addEventListener('click', () => projectsModal.showModal());
         closeProjectsModalButton.addEventListener('click', () => projectsModal.close());
