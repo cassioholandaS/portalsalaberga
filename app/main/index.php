@@ -369,6 +369,11 @@
             width: 80%;
         }
 
+        .nav-link:focus:not(:focus-visible) {
+            outline: none;
+            outline-offset: 0;
+        }
+
         /* Cards estilo Ghibli */
         .ghibli-card {
             background: linear-gradient(135deg, rgba(247, 243, 233, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
