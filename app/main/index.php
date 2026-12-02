@@ -123,6 +123,18 @@
             font-family: 'Nunito', sans-serif;
             background: linear-gradient(135deg, #F7F3E9 0%, #E8F4F8 100%);
         }
+
+        body.monochrome-theme {
+            background: linear-gradient(135deg, #f2f2f2 0%, #e5e5e5 100%);
+        }
+
+        body.monochrome-theme > :not(#accessibilityWidget) {
+            filter: grayscale(100%);
+        }
+
+        #accessibilityWidget {
+            z-index: 10000;
+        }
         
 
         /* Animações Studio Ghibli */
@@ -1968,15 +1980,91 @@
     </footer>
 
     <!-- Botão Fixo de Acessibilidade -->
-    <div class="fixed bottom-6 right-6 z-50" x-data="{
+    <div id="accessibilityWidget" class="fixed bottom-6 right-6 z-50" x-data="{
         accessibilityOpen: false,
         fontSize: 16,
-        isReading: false,
+        isGuiding: false,
         init() {
             const savedSize = Number(localStorage.getItem('salabergaFontSize'));
             if (savedSize) this.fontSize = Math.min(24, Math.max(12, savedSize));
             this.applyFontSize();
             this.applyTheme(localStorage.getItem('salabergaContrastTheme') || 'original');
+            this.currentGuidedElement = null;
+            this.guideIndicator = document.createElement('div');
+            this.guideIndicator.className = 'voice-guide-indicator';
+            this.guideIndicator.setAttribute('aria-hidden', 'true');
+            this.guideIndicator.innerHTML = '<span class=\'voice-guide-pointer\'><svg viewBox=\'0 0 32 40\' aria-hidden=\'true\'><path d=\'M5 3.5a1 1 0 0 1 1.55-.84l17 12.1a1 1 0 0 1-.58 1.82h-7.9l5.06 9.02a1.8 1.8 0 0 1-.66 2.46l-2 1.15a1.8 1.8 0 0 1-2.46-.66l-5.06-9.02-3.68 7.24a1 1 0 0 1-1.89-.45V4.4a1 1 0 0 1 .62-.9z\'/><path d=\'M26 3l.8 2.2L29 6l-2.2.8L26 9l-.8-2.2L23 6l2.2-.8z\' fill=\'#fff\'/></svg></span><span class=\'voice-guide-copy\'><span class=\'voice-guide-caption\'>EXPLICANDO</span><span class=\'voice-guide-text\'></span></span>';
+            this.guideIndicatorText = this.guideIndicator.querySelector('.voice-guide-text');
+            this.guideIndicatorCopy = this.guideIndicator.querySelector('.voice-guide-copy');
+            this.lastPointerPosition = null;
+            this.isPointerOverWidget = false;
+            document.body.appendChild(this.guideIndicator);
+            const highlightStyle = document.createElement('style');
+            highlightStyle.textContent = 'body.voice-guide-active,body.voice-guide-active *{cursor:none!important}body.voice-guide-active #accessibilityWidget,body.voice-guide-active #accessibilityWidget *{cursor:auto!important}.voice-guide-highlight{outline:3px solid #f4a261!important;outline-offset:3px!important}.projects-modal .voice-guide-highlight{outline:none!important;outline-offset:0!important}.voice-guide-indicator{display:none;position:fixed;z-index:2147483647;width:42px;height:48px;pointer-events:none}.voice-guide-pointer{position:absolute;left:0;top:0;display:flex;width:42px;height:48px;align-items:flex-start;justify-content:flex-start;color:#f07845;filter:drop-shadow(0 2px 3px rgba(34,54,22,.55))}.voice-guide-pointer svg{width:40px;height:46px;fill:currentColor;stroke:#fff;stroke-width:1.25;stroke-linejoin:round}.voice-guide-copy{position:absolute;display:none;min-width:0;width:max-content;max-width:min(268px,calc(100vw - 24px));flex-direction:column;gap:3px;padding:9px 12px;border:1px solid rgba(255,255,255,.65);border-radius:14px;background:linear-gradient(135deg,#244311,#4f842c);color:#fff;font:600 13px/1.45 Arial,sans-serif;box-shadow:0 8px 22px rgba(25,50,12,.32)}.voice-guide-caption{color:#fbd8b5;font-size:9px;font-weight:800;letter-spacing:.12em}.voice-guide-text{overflow-wrap:anywhere}';
+            document.head.appendChild(highlightStyle);
+            document.querySelectorAll('dialog').forEach((dialog) => {
+                dialog.addEventListener('close', () => this.syncGuideIndicatorLayer());
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!this.isGuiding || event.target.closest('#accessibilityWidget')) return;
+                const description = this.describeClickedElement(event.target);
+                if (!description) return;
+
+                const link = event.target.closest('a[href]');
+                const isPlainNavigation = link
+                    && (!link.target || link.target === '_self')
+                    && event.button === 0
+                    && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+                if (isPlainNavigation) return;
+
+                this.speak(description);
+            });
+            document.addEventListener('pointerover', (event) => {
+                if (!this.isGuiding) return;
+                this.syncGuideIndicatorLayer();
+                if (event.target.closest('#accessibilityWidget')) {
+                    this.isPointerOverWidget = true;
+                    this.guideIndicator.style.display = 'none';
+                    this.guideIndicatorCopy.style.display = 'none';
+                    if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                    this.currentGuidedElement = null;
+                    return;
+                }
+                this.isPointerOverWidget = false;
+                const element = this.getGuideElement(event.target);
+                if (element) {
+                    this.guideElement(element);
+                } else {
+                    if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                    this.currentGuidedElement = null;
+                    this.guideIndicatorCopy.style.display = 'none';
+                    this.guideIndicator.style.display = 'block';
+                }
+            });
+            document.addEventListener('pointermove', (event) => {
+                this.lastPointerPosition = { x: event.clientX, y: event.clientY };
+                this.isPointerOverWidget = Boolean(event.target.closest('#accessibilityWidget'));
+                if (!this.isGuiding || !this.guideIndicator) return;
+                this.syncGuideIndicatorLayer();
+                if (this.isPointerOverWidget) {
+                    this.guideIndicator.style.display = 'none';
+                    return;
+                }
+                if (this.guideIndicator.style.display === 'none') this.guideIndicator.style.display = 'block';
+                this.positionGuideIndicator(event.clientX, event.clientY);
+            });
+            document.addEventListener('focusin', (event) => {
+                if (!this.isGuiding || event.target.closest('#accessibilityWidget')) return;
+                this.syncGuideIndicatorLayer();
+                this.isPointerOverWidget = false;
+                const element = this.getGuideElement(event.target);
+                if (element) {
+                    this.guideElement(element);
+                    const bounds = element.getBoundingClientRect();
+                    this.positionGuideIndicator(bounds.left, bounds.top);
+                }
+            });
         },
         changeFontSize(amount) {
             this.fontSize = Math.min(24, Math.max(12, this.fontSize + amount));
@@ -1995,23 +2083,169 @@
                 alert('Seu navegador não oferece suporte à leitura de voz.');
                 return;
             }
-            if (this.isReading) {
+            if (this.isGuiding) {
                 window.speechSynthesis.cancel();
-                this.isReading = false;
+                this.isGuiding = false;
+                document.body.classList.remove('voice-guide-active');
+                if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                this.currentGuidedElement = null;
+                this.guideIndicator.style.display = 'none';
+                this.guideIndicatorCopy.style.display = 'none';
                 return;
             }
-            const content = (document.querySelector('main') || document.body).innerText.trim();
-            if (!content) return;
-            const utterance = new SpeechSynthesisUtterance(content);
-            utterance.lang = 'pt-BR';
-            utterance.onend = () => { this.isReading = false; };
-            utterance.onerror = () => { this.isReading = false; };
+            this.isGuiding = true;
+            document.body.classList.add('voice-guide-active');
+            this.guideIndicatorCopy.style.display = 'none';
+            this.guideIndicator.style.display = this.isPointerOverWidget ? 'none' : 'block';
+            if (this.lastPointerPosition && !this.isPointerOverWidget) {
+                this.positionGuideIndicator(this.lastPointerPosition.x, this.lastPointerPosition.y);
+            }
+            this.speak('Orientação por voz ativada. Passe o cursor sobre qualquer item para destacá-lo e ouvir o que ele é e para que serve. A etiqueta ao lado da seta mostra um resumo. Os links serão abertos depois da descrição. Também é possível navegar pelos itens usando o teclado.');
+        },
+        speak(text, onEnd = null) {
             window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.onend = () => { if (onEnd) onEnd(); };
+            utterance.onerror = () => { if (onEnd) onEnd(); };
             window.speechSynthesis.speak(utterance);
-            this.isReading = true;
+        },
+        getGuideElement(target) {
+            return target.closest('a, button, input, select, textarea, [role=button], [role=link]')
+                || target.closest('h1, h2, h3, h4, h5, h6, img, label, p, li');
+        },
+        syncGuideIndicatorLayer() {
+            const openDialog = document.querySelector('dialog[open]');
+            const destination = openDialog || document.body;
+            if (this.guideIndicator.parentElement !== destination) {
+                destination.appendChild(this.guideIndicator);
+            }
+        },
+        positionGuideIndicator(x, y) {
+            const pointerLeft = x - 5;
+            const pointerTop = y - 3;
+            const labelWidth = this.guideIndicatorCopy.offsetWidth;
+            const labelHeight = this.guideIndicatorCopy.offsetHeight;
+            const gap = 8;
+            const fitsRight = x + 42 + gap + labelWidth <= window.innerWidth - gap;
+            const fitsLeft = x - gap - labelWidth >= gap;
+            let labelLeft;
+            let labelTop;
+
+            if (fitsRight) {
+                labelLeft = x + 42 + gap;
+            } else if (fitsLeft) {
+                labelLeft = x - gap - labelWidth;
+            } else {
+                labelLeft = Math.max(gap, Math.min(x + gap, window.innerWidth - labelWidth - gap));
+            }
+
+            if (fitsRight || fitsLeft) {
+                labelTop = Math.max(gap, Math.min(y, window.innerHeight - labelHeight - gap));
+            } else {
+                const fitsBelow = y + 48 + gap + labelHeight <= window.innerHeight - gap;
+                labelTop = fitsBelow
+                    ? y + 48 + gap
+                    : Math.max(gap, y - gap - labelHeight);
+            }
+
+            this.guideIndicator.style.left = pointerLeft + 'px';
+            this.guideIndicator.style.top = pointerTop + 'px';
+            this.guideIndicatorCopy.style.left = (labelLeft - pointerLeft) + 'px';
+            this.guideIndicatorCopy.style.top = (labelTop - pointerTop) + 'px';
+        },
+        guideElement(element) {
+            if (this.currentGuidedElement === element) return;
+            if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+
+            const description = this.describeClickedElement(element);
+            if (!description) return;
+
+            this.currentGuidedElement = element;
+            element.classList.add('voice-guide-highlight');
+            this.guideIndicatorText.textContent = description.slice(0, 140);
+            this.guideIndicator.style.display = 'flex';
+            this.guideIndicatorCopy.style.display = 'flex';
+            if (this.lastPointerPosition) {
+                this.positionGuideIndicator(this.lastPointerPosition.x, this.lastPointerPosition.y);
+            }
+            this.speak(description);
+        },
+        describeClickedElement(target) {
+            const element = this.getGuideElement(target);
+            if (!element) return '';
+
+            const tag = element.tagName.toLowerCase();
+            let label = element.getAttribute('aria-label')
+                || element.getAttribute('title')
+                || (tag === 'img' ? element.getAttribute('alt') : '')
+                || element.innerText
+                || element.textContent
+                || '';
+            if (['input', 'select', 'textarea'].includes(tag) && !label && element.labels && element.labels.length) {
+                label = Array.from(element.labels).map((item) => item.innerText).join(' ');
+            }
+            if (['input', 'select', 'textarea'].includes(tag) && !label) {
+                label = element.getAttribute('placeholder') || 'sem rótulo';
+            }
+            const text = label.replace(/\s+/g, ' ').trim().slice(0, 220);
+            if (!text) return '';
+
+            if (tag === 'a' || element.getAttribute('role') === 'link') {
+                const destination = new URL(element.href, window.location.href);
+                if (destination.origin === window.location.origin
+                    && destination.pathname === window.location.pathname
+                    && destination.hash) {
+                    const targetSection = document.getElementById(destination.hash.slice(1));
+                    const sectionTitle = targetSection && (targetSection.querySelector('h1, h2, h3') || targetSection).innerText;
+                    return 'Link de navegação: ' + text + (sectionTitle ? '. Leva para a seção ' + sectionTitle.trim() + '.' : '. Leva para outra seção desta página.');
+                }
+                return 'Link: ' + text + '. Abre ' + (destination.origin === window.location.origin ? 'uma página deste portal.' : 'o site ' + destination.hostname + '.');
+            }
+            if (tag === 'button' || element.getAttribute('role') === 'button') {
+                const actionName = text.toLowerCase();
+                if (element.hasAttribute('aria-expanded')) {
+                    return 'Botão de ' + (element.getAttribute('aria-expanded') === 'true' ? 'recolher' : 'abrir') + ' opções: ' + text + '.';
+                }
+                if (actionName.includes('aumentar tamanho')) return 'Botão para aumentar o tamanho das letras da página.';
+                if (actionName.includes('diminuir tamanho')) return 'Botão para diminuir o tamanho das letras da página.';
+                if (actionName.includes('tamanho padrão')) return 'Botão para restaurar o tamanho padrão das letras.';
+                if (actionName.includes('leitor de tela') || actionName.includes('orientação por voz')) return 'Botão para ativar ou desativar a explicação falada dos itens da página.';
+                if (actionName.includes('ver projetos')) return 'Botão para abrir a lista de projetos dos estudantes.';
+                if (actionName.includes('fechar')) return 'Botão para fechar esta janela.';
+                if (actionName.includes('monocromático')) return 'Botão para exibir a página em tons de cinza.';
+                if (actionName.includes('original')) return 'Botão para restaurar as cores originais da página.';
+                if (element.type === 'submit') return 'Botão para enviar o formulário: ' + text + '.';
+                return 'Botão de ação: ' + text + '.';
+            }
+            if (['input', 'select', 'textarea'].includes(tag)) {
+                const controlType = tag === 'select'
+                    ? 'lista de opções'
+                    : tag === 'textarea'
+                        ? 'campo de texto'
+                        : element.type === 'checkbox'
+                            ? 'caixa de seleção'
+                            : element.type === 'radio'
+                                ? 'opção'
+                                : 'campo de texto';
+                return 'Campo de formulário, ' + controlType + ': ' + text + '.';
+            }
+            if (/^h[1-6]$/.test(tag)) {
+                return 'Título principal, nível ' + tag.substring(1) + ': ' + text + '. Ele apresenta o assunto desta parte da página.';
+            }
+            if (tag === 'img') {
+                return 'Imagem: ' + text + '. Descrição visual fornecida pelo site.';
+            }
+            if (tag === 'label') {
+                return 'Campo do formulário: ' + text + '.';
+            }
+            if (tag === 'li') {
+                return 'Item da lista: ' + text + '.';
+            }
+            return 'Texto: ' + text + '.';
         },
         applyTheme(theme) {
-            document.body.style.filter = theme === 'monochrome' ? 'grayscale(100%)' : 'none';
+            document.body.classList.toggle('monochrome-theme', theme === 'monochrome');
             localStorage.setItem('salabergaContrastTheme', theme);
         }
     }">
@@ -2048,9 +2282,9 @@
                 </div>
             </div>
 
-            <button @click="toggleScreenReader()" :aria-pressed="isReading" :aria-label="isReading ? 'Parar leitor de tela' : 'Iniciar leitor de tela'" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
+            <button @click="toggleScreenReader()" :aria-pressed="isGuiding" :aria-label="isGuiding ? 'Desativar orientação por voz' : 'Ativar orientação por voz'" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
                 <i class="fas fa-ear-listen"></i>
-                <span x-text="isReading ? 'Parar leitor de tela' : 'Leitor de Tela'"></span>
+                <span x-text="isGuiding ? 'Orientação por voz ativada' : 'Leitor de Tela'"></span>
             </button>
 
              <div x-data="{ contrastThemeOpen: false }" class="relative">
