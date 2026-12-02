@@ -2048,13 +2048,13 @@
                 </div>
             </div>
 
-            <button @click="toggleScreenReader()" :aria-pressed="isReading" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
+            <button @click="toggleScreenReader()" :aria-pressed="isReading" :aria-label="isReading ? 'Parar leitor de tela' : 'Iniciar leitor de tela'" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
                 <i class="fas fa-ear-listen"></i>
                 <span x-text="isReading ? 'Parar leitor de tela' : 'Leitor de Tela'"></span>
             </button>
 
              <div x-data="{ contrastThemeOpen: false }" class="relative">
-                <button @click="contrastThemeOpen = !contrastThemeOpen" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200" aria-expanded="contrastThemeOpen">
+                <button @click="contrastThemeOpen = !contrastThemeOpen" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200" :aria-expanded="contrastThemeOpen">
                     <div class="flex items-center gap-2">
                         <i class="fas fa-circle-half-stroke"></i>
                         <span>Temas de Contraste</span>
