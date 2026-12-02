@@ -679,6 +679,27 @@
     .evolucao-dashboard-track { height:7px; margin-top:5px; overflow:hidden; border-radius:99px; background:linear-gradient(90deg,#f3c4bd 0 50%,#d7eddf 50% 100%); }
     .evolucao-dashboard-track span { display:block; height:100%; border-radius:99px; background:var(--c2); transition:width .25s ease; }
 
+    @keyframes evolucao-dashboard-preencher {
+      from { width:0; }
+      to { width:var(--evolucao-dashboard-barra); }
+    }
+    .evolucao-dashboard-track span { animation:evolucao-dashboard-preencher .8s cubic-bezier(.2,.8,.2,1) both; }
+
+    .evolucao-dashboard-list { max-height:440px; }
+    .evolucao-dashboard-aluno { padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(7,91,45,.025); }
+    .evolucao-dashboard-aluno:last-child { padding-bottom:12px; border-bottom:1px solid var(--border); }
+    .evolucao-dashboard-aluno-nome { justify-content:space-between; margin-bottom:10px; }
+    .evolucao-dashboard-aluno-nome > span:first-of-type { display:flex; align-items:center; gap:7px; min-width:0; }
+    .evolucao-dashboard-aluno-nome > span:first-of-type span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .evolucao-dashboard-range { color:var(--text-muted); font-size:10px; font-weight:500; text-align:right; }
+    .evolucao-dashboard-item { margin-top:10px; }
+    .evolucao-dashboard-track { background:#d7eddf; }
+    .evolucao-dashboard-track span { background:var(--c2); }
+    .evolucao-dashboard-detail { margin-top:4px; color:var(--text-muted); font-size:10px; }
+    .evolucao-dashboard-general { margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
+    .evolucao-dashboard-general .evolucao-dashboard-item-title { color:#294235; font-weight:800; }
+    .evolucao-dashboard-interpretation { margin-top:6px; color:#52675a; font-size:11px; }
+
     /* BUTTONS */
     .btn-p {
       background:linear-gradient(135deg, var(--c2), var(--c3));
@@ -709,8 +730,7 @@
     input[type="date"].inp::-webkit-calendar-picker-indicator { opacity:.72; cursor:pointer; filter:none; }
     .inp::placeholder { color:#9aa99d; }
     .inp:focus { border-color:var(--c3); box-shadow:0 0 0 3px rgba(0,166,81,0.14); background:#fff; }
-    .apoio-periodo-radio { accent-color:var(--c3); }
-    .apoio-periodo-radio:disabled { cursor:not-allowed; opacity:.45; }
+    .evolucao-periodo-checkbox { accent-color:var(--c3); }
     select.inp option { background:#fff; color:var(--text); }
     textarea.inp { resize:vertical; min-height:80px; }
     .lbl { font-size:11.5px; font-weight:600; color:#5f7465; margin-bottom:5px; display:block; letter-spacing:0.3px; }
@@ -1892,13 +1912,24 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
 
       <!-- Row 2 -->
       <div class="dashboard-secondary-grid">
-        <!-- Evolução por quesito -->
+        <!-- Evolução geral -->
         <div class="card dashboard-panel" style="padding:22px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
             <div>
-              <div style="font-size:14.5px;font-weight:700">Evolução por quesito</div>
-              <div style="font-size:11px;color:var(--text-muted)">Pontuação acumulada com o peso de cada avaliação</div>
+              <div style="font-size:14.5px;font-weight:700">Evolução geral</div>
+              <div style="font-size:11px;color:var(--text-muted)">Índice de desempenho ponderado por peso e valência (0% a 100%)</div>
             </div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-muted)">
+              <span>Período</span>
+              <select id="evolucao-geral-periodo" class="inp" style="width:auto;min-width:132px;padding:7px 28px 7px 9px">
+                <option value="diario" selected>Diário</option>
+                <option value="semanal">Semanal</option>
+                <option value="mensal">Mensal</option>
+                <option value="bimestral">Bimestral</option>
+                <option value="semestral">Semestral</option>
+                <option value="anual">Anual</option>
+              </select>
+            </label>
           </div>
           <div id="dash-evolucao">
             <div class="empty" style="padding:30px 0">
@@ -2056,11 +2087,11 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             <span class="lbl">Período</span>
             <div style="display:flex;gap:18px;align-items:center;min-height:42px;padding:0 2px">
               <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer">
-                <input type="radio" name="evolucao-periodo" value="manha" class="apoio-periodo-radio">
+                <input type="checkbox" name="evolucao-periodo" value="manha" class="evolucao-periodo-checkbox">
                 <span>Manhã</span>
               </label>
               <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer">
-                <input type="radio" name="evolucao-periodo" value="tarde" class="apoio-periodo-radio" checked>
+                <input type="checkbox" name="evolucao-periodo" value="tarde" class="evolucao-periodo-checkbox" checked>
                 <span>Tarde</span>
               </label>
             </div>

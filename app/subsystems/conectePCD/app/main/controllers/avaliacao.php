@@ -47,7 +47,7 @@ try {
         if ($alunoId <= 0) avaliacaoResponder(200, ['success' => true, 'aluno' => null, 'quesitos' => [], 'avaliacoes' => [], 'frequencia' => null]);
 
         $aluno = avaliacaoAluno($pdo, $alunoId, $usuarioId);
-        $stmtQuesitos = $pdo->prepare('SELECT q.id, q.titulo, q.descricao, aq.peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0 ORDER BY q.titulo');
+        $stmtQuesitos = $pdo->prepare('SELECT q.id, q.titulo, q.descricao, LEAST(5, GREATEST(1, aq.peso)) AS peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0 ORDER BY q.titulo');
         $stmtQuesitos->execute([$alunoId]);
         $stmtFrequencia = $pdo->prepare('SELECT presente FROM frequencia_apoio WHERE aluno_id = ? AND data = ? LIMIT 1');
         $stmtFrequencia->execute([$alunoId, date('Y-m-d')]);
@@ -131,10 +131,10 @@ try {
     }
 
     avaliacaoAluno($pdo, $alunoId, $usuarioId);
-    $stmtQuesitos = $pdo->prepare('SELECT q.id, aq.peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0');
+    $stmtQuesitos = $pdo->prepare('SELECT q.id, LEAST(5, GREATEST(1, aq.peso)) AS peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0');
     $stmtQuesitos->execute([$alunoId]);
     $permitidos = [];
-    foreach ($stmtQuesitos->fetchAll(PDO::FETCH_ASSOC) as $quesito) $permitidos[(int) $quesito['id']] = max(1, min(10, (int) $quesito['peso']));
+    foreach ($stmtQuesitos->fetchAll(PDO::FETCH_ASSOC) as $quesito) $permitidos[(int) $quesito['id']] = max(1, min(5, (int) $quesito['peso']));
     if (!$permitidos) avaliacaoResponder(422, ['success' => false, 'message' => 'Não há quesitos associados a este aluno.']);
 
     $idsRecebidos = array_map(static fn($item) => (int) ($item['quesito_id'] ?? 0), $respostas);

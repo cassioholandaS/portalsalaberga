@@ -28,7 +28,7 @@ try {
     $tipoUsuario = strtolower(trim($_SESSION['tipo'] ?? ''));
 
     if ($method === 'GET') {
-        $sql = 'SELECT q.id, q.titulo, q.descricao, COALESCE(aq.peso, 1) AS peso, COALESCE(aq.ativo, 0) AS associado FROM quesitos_avaliacao q LEFT JOIN alunos_quesitos aq ON aq.quesito_id = q.id AND aq.aluno_id = ? WHERE q.ativo = 1 AND q.excluido = 0 ORDER BY associado DESC, q.titulo ASC';
+        $sql = 'SELECT q.id, q.titulo, q.descricao, LEAST(5, GREATEST(1, COALESCE(aq.peso, 1))) AS peso, COALESCE(aq.ativo, 0) AS associado FROM quesitos_avaliacao q LEFT JOIN alunos_quesitos aq ON aq.quesito_id = q.id AND aq.aluno_id = ? WHERE q.ativo = 1 AND q.excluido = 0 ORDER BY associado DESC, q.titulo ASC';
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$alunoId]);
         echo json_encode(['success' => true, 'quesitos' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -45,7 +45,7 @@ try {
     foreach ($quesitos as $item) {
         $id = (int) ($item['quesito_id'] ?? 0);
         $peso = filter_var($item['peso'] ?? 1, FILTER_VALIDATE_INT);
-        if ($id <= 0 || $peso === false || $peso < 1 || $peso > 10) {
+        if ($id <= 0 || $peso === false || $peso < 1 || $peso > 5) {
             throw new InvalidArgumentException('Quesito ou peso inválido.');
         }
         $ids[$id] = $peso;
