@@ -139,15 +139,28 @@ $paginas = [
     [
         'titulo' => 'Painel principal e guias',
         'imagem' => '01-inicio.png',
-        'marcadores' => [[1, 550, 132], [2, 700, 190], [3, 1160, 190], [4, 700, 510], [5, 1190, 510]],
+        'marcadores' => [[1, 1054, 30], [2, 664, 194], [3, 1054, 194], [4, 244, 105], [5, 249, 700]],
         'itens' => [
             ['Indicadores', 'Confira os totais de alunos, acompanhantes e turmas atendidas.'],
-            ['Evolução por quesito', 'Veja um resumo das avaliações e dos resultados registrados para os alunos.'],
+            ['Evolução geral', 'Acompanhe o índice de desempenho de 0% a 100%, as contribuições dos quesitos e as médias diárias por período.'],
             ['Alunos recentes', 'Abra o perfil de um aluno para conferir seus dados e acompanhamentos.'],
-            ['Guia do usuário - Apoio', 'Acesse o guia com orientações específicas para a rotina do profissional de Apoio.'],
-            ['Guia do usuário - AEE', 'Acesse o guia com as funções de cadastro, planos, critérios e relatórios do perfil AEE.']
+            ['Menu de navegação', 'Acesse os módulos de alunos, planos, relatórios, usuários, quesitos e condições gerais.'],
+            ['Conta e sessão', 'Confira o perfil conectado e use Sair para encerrar o acesso com segurança.']
         ],
-        'nota' => 'Os guias abrem em uma nova aba. Os dados das capturas são de demonstração; informações de outros registros locais foram ocultadas.'
+        'nota' => 'A conta e o aluno exibidos são fictícios. Informações de outros registros locais foram ocultadas nas capturas.'
+    ],
+    [
+        'titulo' => 'Como interpretar a Evolução geral',
+        'imagem' => 'evolucao-geral.png',
+        'marcadores' => [[1, 936, 9], [2, 260, 190], [3, 916, 293], [4, 916, 259], [5, 600, 350]],
+        'itens' => [
+            ['Período', 'Selecione diário, semanal, mensal, bimestral, semestral ou anual. O filtro define quais registros entram no resumo.'],
+            ['Peso e valência', 'O AEE define o peso de 1 a 5 por quesito. Feliz = +1, Neutro = 0 e Triste = -1; nos períodos agregados, aparece a valência média.'],
+            ['Cálculo', 'P = peso × valência. Com S = soma dos pontos e W = soma dos pesos: Índice geral = ((S / W) + 1) × 50, de 0% a 100%.'],
+            ['Contribuições e períodos', 'Cada quesito é normalizado pela soma dos pesos; a soma das barras resulta no Índice geral. Períodos maiores são médias diárias, sem acumular pontos.'],
+            ['Interpretação', '0–20%: predominância negativa; 21–40%: tendência negativa; 41–49,99%: equilíbrio com tendência negativa; 50%: equilíbrio (ponto de referência); 51–60%: equilíbrio com tendência positiva; 61–80%: tendência positiva; 81–100%: predominância positiva.']
+        ],
+        'nota' => 'Fora do diário, o gráfico exige avaliações em todos os dias úteis do intervalo; feriados não são descontados. Use o índice como apoio à análise pedagógica.'
     ],
     [
         'titulo' => 'Localizar e selecionar aluno',

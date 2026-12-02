@@ -47,11 +47,11 @@ try {
             throw new RuntimeException('Você não possui vínculo com este aluno.');
         }
 
-        $stmtQuesitos = $pdo->prepare('SELECT q.id, aq.peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0');
+        $stmtQuesitos = $pdo->prepare('SELECT q.id, LEAST(5, GREATEST(1, aq.peso)) AS peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0');
         $stmtQuesitos->execute([$alunoId]);
         $permitidos = [];
         foreach ($stmtQuesitos->fetchAll(PDO::FETCH_ASSOC) as $quesito) {
-            $permitidos[(int) $quesito['id']] = max(1, min(10, (int) $quesito['peso']));
+            $permitidos[(int) $quesito['id']] = max(1, min(5, (int) $quesito['peso']));
         }
         if (!$permitidos) throw new InvalidArgumentException('Não há quesitos associados a este aluno.');
         $respostaIds = [];
@@ -95,7 +95,7 @@ try {
         http_response_code(403);
         throw new RuntimeException('Você não possui vínculo com este aluno.');
     }
-    $stmtQuesitos = $pdo->prepare('SELECT q.id, q.titulo, q.descricao, aq.peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0 ORDER BY q.titulo');
+    $stmtQuesitos = $pdo->prepare('SELECT q.id, q.titulo, q.descricao, LEAST(5, GREATEST(1, aq.peso)) AS peso FROM alunos_quesitos aq INNER JOIN quesitos_avaliacao q ON q.id = aq.quesito_id WHERE aq.aluno_id = ? AND aq.ativo = 1 AND q.ativo = 1 AND q.excluido = 0 ORDER BY q.titulo');
     $stmtQuesitos->execute([$alunoId]);
     $stmtHistorico = $pdo->prepare("SELECT r.id, r.data, r.periodo, COUNT(a.id) AS total_respostas, SUM(a.avaliacao = 'feliz') AS total_feliz, SUM(a.avaliacao = 'neutro') AS total_neutro, SUM(a.avaliacao = 'triste') AS total_triste, COALESCE(SUM(a.valencia * a.peso), 0) AS pontuacao, COALESCE(SUM(a.peso), 0) AS peso_total FROM registros_apoio r LEFT JOIN respostas_apoio a ON a.registro_id = r.id WHERE r.aluno_id = ? GROUP BY r.id, r.data, r.periodo ORDER BY r.data DESC, r.id DESC LIMIT 20");
     $stmtHistorico->execute([$alunoId]);

@@ -5,6 +5,227 @@ requireLogin(['master', 'aee', 'apoio', 'responsavel']);
 
 header('Content-Type: application/json; charset=utf-8');
 
+function calcularEvolucaoGeral(array $avaliacoes): array
+{
+    $registros = [];
+    foreach ($avaliacoes as $avaliacao) {
+        $registroId = (int) ($avaliacao['registro_id'] ?? 0);
+        if ($registroId <= 0) {
+            continue;
+        }
+
+        $chave = (int) $avaliacao['aluno_id'] . '|' . $registroId;
+        $registros[$chave]['aluno_id'] = (int) $avaliacao['aluno_id'];
+        $registros[$chave]['data'] = $avaliacao['data'];
+        $registros[$chave]['respostas'][] = $avaliacao;
+    }
+
+    $dias = [];
+    foreach ($registros as $registro) {
+        $pesoTotal = 0;
+        $pontuacao = 0;
+        $quesitos = [];
+
+        foreach ($registro['respostas'] as $resposta) {
+            $peso = max(1, (int) $resposta['peso']);
+            $valencia = max(-1, min(1, (int) $resposta['valencia']));
+            $pontos = $peso * $valencia;
+            $pesoTotal += $peso;
+            $pontuacao += $pontos;
+            $quesitos[(int) $resposta['quesito_id']] = [
+                'id' => (int) $resposta['quesito_id'],
+                'titulo' => $resposta['quesito'],
+                'peso' => $peso,
+                'valencia' => $valencia,
+                'pontos' => $pontos,
+            ];
+        }
+
+        if ($pesoTotal === 0) {
+            continue;
+        }
+
+        $indice = (($pontuacao / $pesoTotal) + 1) * 50;
+        $chaveDia = $registro['aluno_id'] . '|' . $registro['data'];
+        if (!isset($dias[$chaveDia])) {
+            $dias[$chaveDia] = [
+                'aluno_id' => $registro['aluno_id'],
+                'data' => $registro['data'],
+                'indice_total' => 0,
+                'avaliacoes' => 0,
+                'quesitos' => [],
+            ];
+        }
+
+        $dias[$chaveDia]['indice_total'] += $indice;
+        $dias[$chaveDia]['avaliacoes']++;
+        foreach ($quesitos as $quesito) {
+            $quesito['percentual'] = (($quesito['pontos'] + $quesito['peso']) / (2 * $pesoTotal)) * 100;
+            $id = $quesito['id'];
+            if (!isset($dias[$chaveDia]['quesitos'][$id])) {
+                $dias[$chaveDia]['quesitos'][$id] = [
+                    'id' => $id,
+                    'titulo' => $quesito['titulo'],
+                    'peso_total' => 0,
+                    'valencia_total' => 0,
+                    'pontos_total' => 0,
+                    'percentual_total' => 0,
+                    'avaliacoes' => 0,
+                ];
+            }
+            $dias[$chaveDia]['quesitos'][$id]['peso_total'] += $quesito['peso'];
+            $dias[$chaveDia]['quesitos'][$id]['valencia_total'] += $quesito['valencia'];
+            $dias[$chaveDia]['quesitos'][$id]['pontos_total'] += $quesito['pontos'];
+            $dias[$chaveDia]['quesitos'][$id]['percentual_total'] += $quesito['percentual'];
+            $dias[$chaveDia]['quesitos'][$id]['avaliacoes']++;
+        }
+    }
+
+    $resultado = [];
+    foreach ($dias as $dia) {
+        $quesitos = [];
+        foreach ($dia['quesitos'] as $quesito) {
+            $totalAvaliacoes = $quesito['avaliacoes'];
+            $quesitos[] = [
+                'id' => $quesito['id'],
+                'titulo' => $quesito['titulo'],
+                'peso' => $quesito['peso_total'] / $totalAvaliacoes,
+                'valencia' => $quesito['valencia_total'] / $totalAvaliacoes,
+                'pontos' => $quesito['pontos_total'] / $totalAvaliacoes,
+                'percentual' => $quesito['percentual_total'] / $totalAvaliacoes,
+            ];
+        }
+        usort($quesitos, static fn(array $a, array $b): int => strcasecmp($a['titulo'], $b['titulo']));
+        $resultado[] = [
+            'aluno_id' => $dia['aluno_id'],
+            'data' => $dia['data'],
+            'indice' => $dia['indice_total'] / $dia['avaliacoes'],
+            'avaliacoes' => $dia['avaliacoes'],
+            'quesitos' => $quesitos,
+        ];
+    }
+
+    usort($resultado, static fn(array $a, array $b): int => $a['aluno_id'] <=> $b['aluno_id'] ?: strcmp($a['data'], $b['data']));
+    return $resultado;
+}
+
+function calcularEvolucaoGeralPorPeriodo(array $dias): array
+{
+    $periodos = [
+        'diario' => ['dias' => 1, 'meses' => 0],
+        'semanal' => ['dias' => 7, 'meses' => 0],
+        'mensal' => ['dias' => 0, 'meses' => 1],
+        'bimestral' => ['dias' => 0, 'meses' => 2],
+        'semestral' => ['dias' => 0, 'meses' => 6],
+        'anual' => ['dias' => 0, 'meses' => 12],
+    ];
+    $porAluno = [];
+    foreach ($dias as $dia) {
+        $porAluno[$dia['aluno_id']][] = $dia;
+    }
+
+    $resultado = [];
+    foreach ($porAluno as $alunoId => $diasAluno) {
+        usort($diasAluno, static fn(array $a, array $b): int => strcmp($a['data'], $b['data']));
+        $dataFinalTexto = $diasAluno[count($diasAluno) - 1]['data'];
+        $dataFinal = DateTimeImmutable::createFromFormat('!Y-m-d', $dataFinalTexto);
+
+        foreach ($periodos as $periodo => $configuracao) {
+            $dataInicio = $dataFinal;
+            if ($configuracao['dias'] > 1) {
+                $dataInicio = $dataFinal->modify('-' . ($configuracao['dias'] - 1) . ' days');
+            } elseif ($configuracao['meses'] > 0) {
+                $diaDoMes = (int) $dataFinal->format('j');
+                $primeiroDiaMes = $dataFinal->modify('first day of this month')->modify('-' . $configuracao['meses'] . ' months');
+                $ultimoDiaMes = (int) $primeiroDiaMes->format('t');
+                $dataInicio = $primeiroDiaMes->setDate(
+                    (int) $primeiroDiaMes->format('Y'),
+                    (int) $primeiroDiaMes->format('n'),
+                    min($diaDoMes, $ultimoDiaMes)
+                );
+            }
+
+            $dataInicioTexto = $dataInicio->format('Y-m-d');
+            $pontosPeriodo = array_values(array_filter(
+                $diasAluno,
+                static fn(array $dia): bool => $dia['data'] >= $dataInicioTexto && $dia['data'] <= $dataFinalTexto
+            ));
+            if (!$pontosPeriodo) {
+                continue;
+            }
+
+            $datasAvaliadas = array_fill_keys(array_column($pontosPeriodo, 'data'), true);
+            $diasUteisEsperados = 0;
+            $diasUteisAvaliados = 0;
+            if ($periodo === 'diario') {
+                $diasUteisEsperados = 1;
+                $diasUteisAvaliados = count($pontosPeriodo);
+            } else {
+                for ($data = $dataInicio; $data <= $dataFinal; $data = $data->modify('+1 day')) {
+                    if ((int) $data->format('N') > 5) {
+                        continue;
+                    }
+                    $diasUteisEsperados++;
+                    if (isset($datasAvaliadas[$data->format('Y-m-d')])) {
+                        $diasUteisAvaliados++;
+                    }
+                }
+            }
+
+            $indiceTotal = 0;
+            $quesitos = [];
+            foreach ($pontosPeriodo as $ponto) {
+                $indiceTotal += $ponto['indice'];
+                foreach ($ponto['quesitos'] as $quesito) {
+                    $id = $quesito['id'];
+                    if (!isset($quesitos[$id])) {
+                        $quesitos[$id] = [
+                            'id' => $id,
+                            'titulo' => $quesito['titulo'],
+                            'peso_total' => 0,
+                            'valencia_total' => 0,
+                            'pontos_total' => 0,
+                            'percentual_total' => 0,
+                            'dias_avaliados' => 0,
+                        ];
+                    }
+                    $quesitos[$id]['peso_total'] += $quesito['peso'];
+                    $quesitos[$id]['valencia_total'] += $quesito['valencia'];
+                    $quesitos[$id]['pontos_total'] += $quesito['pontos'];
+                    $quesitos[$id]['percentual_total'] += $quesito['percentual'];
+                    $quesitos[$id]['dias_avaliados']++;
+                }
+            }
+
+            $quesitosPeriodo = [];
+            foreach ($quesitos as $quesito) {
+                $quesitosPeriodo[] = [
+                    'id' => $quesito['id'],
+                    'titulo' => $quesito['titulo'],
+                    'peso' => $quesito['peso_total'] / $quesito['dias_avaliados'],
+                    'valencia' => $quesito['valencia_total'] / $quesito['dias_avaliados'],
+                    'pontos' => $quesito['pontos_total'] / $quesito['dias_avaliados'],
+                    'percentual' => $quesito['percentual_total'] / count($pontosPeriodo),
+                ];
+            }
+            usort($quesitosPeriodo, static fn(array $a, array $b): int => strcasecmp($a['titulo'], $b['titulo']));
+            $resultado[] = [
+                'aluno_id' => (int) $alunoId,
+                'periodo' => $periodo,
+                'data_inicio' => $pontosPeriodo[0]['data'],
+                'data_fim' => $pontosPeriodo[count($pontosPeriodo) - 1]['data'],
+                'dias_avaliados' => count($pontosPeriodo),
+                'dias_uteis_avaliados' => $diasUteisAvaliados,
+                'dias_uteis_esperados' => $diasUteisEsperados,
+                'indice' => $indiceTotal / count($pontosPeriodo),
+                'quesitos' => $quesitosPeriodo,
+            ];
+        }
+    }
+
+    return $resultado;
+}
+
 try {
     require_once __DIR__ . '/../config/database.php';
 
@@ -12,7 +233,7 @@ try {
     $idUsuario = (int) ($_SESSION['usuario_id'] ?? 0);
 
     if ($tipoUsuario === 'apoio') {
-        $sql = "SELECT r.aluno_id, r.data, r.periodo, r.criado_em AS data_hora_registro, q.id AS quesito_id,
+        $sql = "SELECT r.id AS registro_id, r.aluno_id, r.data, r.periodo, r.criado_em AS data_hora_registro, q.id AS quesito_id,
                        q.titulo AS quesito, a.avaliacao, a.valencia, a.peso, a.nota, a.observacao
                 FROM registros_apoio r
                 INNER JOIN respostas_apoio a ON a.registro_id = r.id
@@ -23,7 +244,7 @@ try {
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$idUsuario]);
     } else {
-        $sql = "SELECT r.aluno_id, r.data, r.periodo, r.criado_em AS data_hora_registro, q.id AS quesito_id,
+        $sql = "SELECT r.id AS registro_id, r.aluno_id, r.data, r.periodo, r.criado_em AS data_hora_registro, q.id AS quesito_id,
                        q.titulo AS quesito, a.avaliacao, a.valencia, a.peso, a.nota, a.observacao
                 FROM registros_apoio r
                 INNER JOIN respostas_apoio a ON a.registro_id = r.id
@@ -69,8 +290,11 @@ try {
         $avisos[] = 'A frequência ainda não está disponível. Execute docs/atualizar_banco_pcd.sql no banco do sistema PCD.';
     }
 
+    $evolucaoGeral = calcularEvolucaoGeral($avaliacoes);
     echo json_encode([
         'avaliacoes' => $avaliacoes,
+        'evolucao_geral' => $evolucaoGeral,
+        'evolucao_geral_periodos' => calcularEvolucaoGeralPorPeriodo($evolucaoGeral),
         'frequencias' => $frequencias,
         'avisos' => $avisos,
     ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);

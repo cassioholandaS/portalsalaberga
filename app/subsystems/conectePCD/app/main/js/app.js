@@ -58,6 +58,7 @@ function carregarAlunos() {
 let curSid = null, relatorios = {}, laudos = {};
 let evolucaoRegistros = [];
 let evolucaoFrequencias = [];
+let evolucaoGeralDashboard = [];
 let evolucaoGraficoRegistrosVisiveis = [];
 let evolucaoGraficoResizeObserver = null;
 let evolucaoGraficoResizeKey = '';
@@ -1186,22 +1187,117 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('evolucao-aluno')?.addEventListener('change', () => { atualizarQuesitosEvolucao(); renderRelatorioEvolucao(); });
   document.getElementById('evolucao-quesito')?.addEventListener('change', renderRelatorioEvolucao);
-  document.querySelectorAll('input[name="evolucao-periodo"]').forEach(radio => {
-    radio.addEventListener('change', () => {
+  document.querySelectorAll('input[name="evolucao-periodo"]').forEach(checkbox => {
+    checkbox.addEventListener('change', () => {
+      const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
+      const selecionados = periodos.filter(opcao => opcao.checked);
+      if (!selecionados.length) {
+        checkbox.checked = true;
+        selecionados.push(checkbox);
+      }
       const hiddenPeriodo = document.getElementById('evolucao-periodo');
-      if (hiddenPeriodo) hiddenPeriodo.value = radio.value;
+      if (hiddenPeriodo) hiddenPeriodo.value = selecionados.length === periodos.length ? '__todos' : selecionados[0].value;
       renderRelatorioEvolucao();
     });
   });
   document.getElementById('evolucao-inicio')?.addEventListener('change', renderRelatorioEvolucao);
   document.getElementById('evolucao-fim')?.addEventListener('change', renderRelatorioEvolucao);
+  document.getElementById('evolucao-geral-periodo')?.addEventListener('change', renderEvolucaoDashboard);
   document.getElementById('avaliacao-data-selecionada')?.addEventListener('change', alterarDataAvaliacao);
 });
+
+  function interpretarIndiceDesempenho(indice) {
+    const arredondado = Math.round(indice * 100) / 100;
+    if (arredondado <= 20) return { descricao: 'Predominância negativa', faixa: '0%–20%' };
+    if (arredondado <= 40) return { descricao: 'Tendência negativa', faixa: '21%–40%' };
+    if (arredondado < 50) return { descricao: 'Equilíbrio com Tendência Negativa', faixa: '41%–49,99%' };
+    if (arredondado === 50) return { descricao: 'Equilíbrio', faixa: '50%' };
+    if (arredondado <= 60) return { descricao: 'Equilíbrio com Tendência Positiva', faixa: '51%–60%' };
+    if (arredondado <= 80) return { descricao: 'Tendência positiva', faixa: '61%–80%' };
+    return { descricao: 'Predominância positiva', faixa: '81%–100%' };
+  }
+
+  function renderEvolucaoDashboard() {
+    const container = document.getElementById('dash-evolucao');
+    if (!container) return;
+    if (!evolucaoGeralDashboard.length) {
+      container.innerHTML = '<div class="empty" style="padding:30px 0"><i class="bi bi-bar-chart-line"></i><span>Nenhuma avaliação registrada</span><span style="font-size:11.5px;margin-top:3px">Os índices aparecerão após os registros.</span></div>';
+      return;
+    }
+
+    const periodoSelecionado = document.getElementById('evolucao-geral-periodo')?.value || 'diario';
+    const alunosMap = new Map((Array.isArray(students) ? students : []).map(aluno => [String(aluno.id), aluno]));
+    const resumos = evolucaoGeralDashboard.filter(resumo => resumo.periodo === periodoSelecionado && alunosMap.has(String(resumo.aluno_id)));
+
+    const formatarPercentual = valor => `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    const formatarNumero = valor => valor.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const formatarData = data => String(data || '').split('-').reverse().join('/');
+    let html = '<div class="evolucao-dashboard-list">';
+    resumos.forEach(resumo => {
+      const aluno = alunosMap.get(String(resumo.aluno_id));
+      const diasAvaliados = Number(resumo.dias_avaliados) || 0;
+      const diasUteisAvaliados = Number(resumo.dias_uteis_avaliados) || 0;
+      const diasUteisEsperados = Number(resumo.dias_uteis_esperados) || 0;
+      const dataReferencia = formatarData(resumo.data_fim);
+      const dataInicial = formatarData(resumo.data_inicio);
+      const faixaData = dataInicial === dataReferencia ? dataReferencia : `${dataInicial} a ${dataReferencia}`;
+      const cabecalho = `<div class="evolucao-dashboard-aluno-nome">
+        <span><i class="bi bi-person-check-fill"></i><span>${escaparUsuario(aluno.nome)}</span></span>
+        <span class="evolucao-dashboard-range">${diasAvaliados} ${diasAvaliados === 1 ? 'dia avaliado' : 'dias avaliados'} · ${faixaData}</span>
+      </div>`;
+      const temDadosSuficientes = periodoSelecionado === 'diario'
+        ? diasAvaliados >= 1
+        : diasUteisEsperados > 0 && diasUteisAvaliados >= diasUteisEsperados;
+      if (!temDadosSuficientes) {
+        html += `<section class="evolucao-dashboard-aluno">${cabecalho}
+          <div class="empty" style="padding:20px 10px">
+            <i class="bi bi-calendar-x"></i>
+            <span>O período selecionado não possui avaliações suficientes para exibir o gráfico.</span>
+            <span style="font-size:11px;margin-top:3px">São necessárias avaliações em todos os ${diasUteisEsperados} dias úteis do período; encontrados ${diasUteisAvaliados}.</span>
+          </div>
+        </section>`;
+        return;
+      }
+
+      const quesitos = Array.isArray(resumo.quesitos) ? resumo.quesitos : [];
+      const indice = Math.max(0, Math.min(100, Number(resumo.indice) || 0));
+      const mapaCores = gerarMapaCoresQuesitos(quesitos.map(item => [String(item.id), item.titulo]));
+      const percentualIndice = formatarPercentual(indice);
+      const status = interpretarIndiceDesempenho(indice);
+
+      html += `<section class="evolucao-dashboard-aluno">
+        ${cabecalho}
+        ${quesitos.map(item => {
+          const percentual = Math.max(0, Math.min(100, Number(item.percentual) || 0));
+          const cor = obterCorQuesito(item.id, item.titulo, mapaCores);
+          const peso = Number(item.peso) || 0;
+          const valenciaNumero = Number(item.valencia) || 0;
+          const valencia = valenciaNumero > 0 ? `+${formatarNumero(valenciaNumero)}` : formatarNumero(valenciaNumero);
+          const rotuloValencia = periodoSelecionado === 'diario' ? 'Valência' : 'Valência média';
+          return `<div class="evolucao-dashboard-item">
+            <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">${escaparUsuario(item.titulo)}</span><strong class="evolucao-dashboard-score" style="color:${cor}">${formatarPercentual(percentual)}</strong></div>
+            <div class="evolucao-dashboard-track"><span style="--evolucao-dashboard-barra:${percentual}%;width:${percentual}%;background:${cor}"></span></div>
+            <div class="evolucao-dashboard-detail">Peso: ${formatarNumero(peso)} · ${rotuloValencia}: ${valencia}</div>
+          </div>`;
+        }).join('')}
+        <div class="evolucao-dashboard-general">
+          <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">Índice geral</span><strong class="evolucao-dashboard-score" style="color:var(--c2)">${percentualIndice}</strong></div>
+          <div class="evolucao-dashboard-track"><span style="--evolucao-dashboard-barra:${indice}%;width:${indice}%;background:var(--c2)"></span></div>
+          <div class="evolucao-dashboard-interpretation">${status.descricao} (${status.faixa}) · média dos índices diários no período</div>
+        </div>
+      </section>`;
+    });
+
+    container.innerHTML = resumos.length
+      ? `${html}</div>`
+      : '<div class="empty" style="padding:30px 0"><i class="bi bi-calendar-x"></i><span>O período selecionado não possui avaliações suficientes para exibir o gráfico.</span><span style="font-size:11px;margin-top:3px">Registre avaliações nos dias úteis do período selecionado.</span></div>';
+  }
 
   function carregarEvolucaoDashboard(alunos) {
     const container = document.getElementById('dash-evolucao');
     if (!container) return;
     if (!alunos.length) {
+      evolucaoGeralDashboard = [];
       container.innerHTML = '<div class="empty" style="padding:30px 0"><i class="bi bi-bar-chart-line"></i><span>Nenhum aluno disponível</span></div>';
       return;
     }
@@ -1215,49 +1311,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return payload;
       })
       .then(payload => {
-        const registros = Array.isArray(payload) ? payload : Array.isArray(payload.avaliacoes) ? payload.avaliacoes : [];
-        if (!Array.isArray(registros) || !registros.length) {
-          container.innerHTML = '<div class="empty" style="padding:30px 0"><i class="bi bi-bar-chart-line"></i><span>Nenhuma avaliação registrada</span><span style="font-size:11.5px;margin-top:3px">As pontuações aparecerão após os registros.</span></div>';
-          return;
-        }
-
-        const quesitosParaCores = [...new Map(registros.map(registro => [String(registro.quesito_id), registro.quesito])).entries()]
-          .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
-        const mapaCores = gerarMapaCoresQuesitos(quesitosParaCores);
-        const alunosMap = new Map(alunos.map(aluno => [String(aluno.id), aluno]));
-        const porAluno = new Map();
-        registros.forEach(registro => {
-          const alunoId = String(registro.aluno_id);
-          if (!alunosMap.has(alunoId)) return;
-          if (!porAluno.has(alunoId)) porAluno.set(alunoId, new Map());
-          const porQuesito = porAluno.get(alunoId);
-          const quesitoId = String(registro.quesito_id);
-          if (!porQuesito.has(quesitoId)) porQuesito.set(quesitoId, { quesitoId, titulo: registro.quesito, pontos: 0, pesoTotal: 0, avaliacoes: 0 });
-          const item = porQuesito.get(quesitoId);
-          const peso = Math.max(1, Number(registro.peso) || 1);
-          item.pontos += (Number(registro.valencia) || 0) * peso;
-          item.pesoTotal += peso;
-          item.avaliacoes += 1;
-        });
-
-        let html = '<div class="evolucao-dashboard-list">';
-        porAluno.forEach((quesitos, alunoId) => {
-          const aluno = alunosMap.get(alunoId);
-          html += `<div class="evolucao-dashboard-aluno"><div class="evolucao-dashboard-aluno-nome"><i class="bi bi-person-check-fill"></i><span>${escaparUsuario(aluno.nome)}</span></div>`;
-          quesitos.forEach(item => {
-            const limite = Math.max(item.pesoTotal, 1);
-            const percentual = Math.max(0, Math.min(100, ((item.pontos / limite) + 1) * 50));
-            const cor = obterCorQuesito(item.quesitoId, item.titulo, mapaCores);
-            const classe = `color:${cor}`;
-            const pontos = item.pontos > 0 ? `+${item.pontos}` : String(item.pontos);
-            html += `<div class="evolucao-dashboard-item"><div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">${escaparUsuario(item.titulo)}</span><strong class="evolucao-dashboard-score" style="${classe}">${pontos} pts <small style="font-weight:500;color:var(--text-muted)">${item.avaliacoes} aval.</small></strong></div><div class="evolucao-dashboard-track"><span style="width:${percentual}%;background:${cor}"></span></div></div>`;
-          });
-          html += '</div>';
-        });
-        container.innerHTML = porAluno.size ? html + '</div>' : '<div class="empty" style="padding:30px 0"><i class="bi bi-bar-chart-line"></i><span>Nenhuma avaliação dos alunos vinculados</span></div>';
+        evolucaoGeralDashboard = Array.isArray(payload.evolucao_geral_periodos) ? payload.evolucao_geral_periodos : [];
+        renderEvolucaoDashboard();
       })
-      .catch(() => {
-        container.innerHTML = '<div class="empty" style="padding:30px 0"><i class="bi bi-exclamation-circle"></i><span>Não foi possível carregar a evolução</span></div>';
+      .catch(error => {
+        evolucaoGeralDashboard = [];
+        container.innerHTML = `<div class="empty" style="padding:30px 0"><i class="bi bi-exclamation-circle"></i><span>${escaparUsuario(error.message || 'Não foi possível carregar a evolução.')}</span></div>`;
       });
   }
 
@@ -2231,7 +2290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const acao = isApoio ? '' : '<button type="button" class="btn-p" style="padding:7px 12px;font-size:11px" onclick="salvarAssociacaoQuesitos()"><i class="bi bi-save2"></i> Salvar</button>';
     alvo.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(0,166,81,.04)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div><div style="font-size:12px;font-weight:700">${titulo}</div><div style="font-size:11px;color:var(--text-muted)">${descricao}</div></div>${acao}</div>
-      <div style="display:flex;flex-direction:column;gap:7px">${listaOrdenada.map(item => `<label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px">${isApoio ? `<input type="checkbox" class="apoio-quesito-check-leitura" ${Number(item.associado) === 1 ? 'checked' : ''} disabled aria-label="${escaparUsuario(item.titulo)}">` : `<input type="checkbox" class="apoio-quesito-check" data-id="${Number(item.id)}" ${Number(item.associado) === 1 ? 'checked' : ''} style="accent-color:var(--c3)">`}<span style="flex:1">${escaparUsuario(item.titulo)}<small style="display:block;color:var(--text-muted)">${escaparUsuario(item.descricao)}</small></span>${podeEditarPeso ? `<input type="number" class="apoio-quesito-peso" data-id="${Number(item.id)}" min="1" max="10" step="1" value="${Number(item.peso || 1)}" style="width:72px;padding:6px 8px" title="Peso">` : ''}</label>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:7px">${listaOrdenada.map(item => `<label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px">${isApoio ? `<input type="checkbox" class="apoio-quesito-check-leitura" ${Number(item.associado) === 1 ? 'checked' : ''} disabled aria-label="${escaparUsuario(item.titulo)}">` : `<input type="checkbox" class="apoio-quesito-check" data-id="${Number(item.id)}" ${Number(item.associado) === 1 ? 'checked' : ''} style="accent-color:var(--c3)">`}<span style="flex:1">${escaparUsuario(item.titulo)}<small style="display:block;color:var(--text-muted)">${escaparUsuario(item.descricao)}</small></span>${podeEditarPeso ? `<input type="number" class="apoio-quesito-peso" data-id="${Number(item.id)}" min="1" max="5" step="1" value="${Number(item.peso || 1)}" style="width:72px;padding:6px 8px" title="Peso de 1 a 5">` : ''}</label>`).join('')}</div>
     </div>`;
   }
 

@@ -139,15 +139,28 @@ $paginas = [
     [
         'titulo' => 'Início e alunos vinculados',
         'imagem' => '01-inicio.png',
-        'marcadores' => [[1, 510, 126], [2, 655, 409], [3, 1036, 396], [4, 211, 476], [5, 830, 500]],
+        'marcadores' => [[1, 1054, 30], [2, 664, 194], [3, 1054, 194], [4, 244, 105], [5, 885, 685]],
         'itens' => [
             ['Resumo do acompanhamento', 'Os cartões do topo mostram os totais disponíveis para o perfil Apoio.'],
-            ['Evolução por quesito', 'Resume a pontuação das avaliações registradas para o aluno acompanhado.'],
+            ['Evolução geral', 'Mostra o índice de desempenho de 0% a 100% do aluno e permite consultar médias diárias por período.'],
             ['Aluno vinculado', 'Abra o cartão para acessar o perfil do estudante associado à sua conta.'],
             ['Navegação', 'Use Início, Alunos, PEI, PAEE, Avaliação e Relatórios conforme a tarefa.'],
             ['Guia do usuário', 'Abra o passo a passo ilustrado do perfil Apoio em uma nova aba.']
         ],
         'nota' => 'O acesso do Apoio é restrito aos alunos vinculados à própria conta. Os nomes e registros exibidos neste guia são fictícios.'
+    ],
+    [
+        'titulo' => 'Como interpretar a Evolução geral',
+        'imagem' => 'evolucao-geral.png',
+        'marcadores' => [[1, 936, 9], [2, 260, 190], [3, 916, 293], [4, 916, 259], [5, 600, 350]],
+        'itens' => [
+            ['Período', 'Selecione diário, semanal, mensal, bimestral, semestral ou anual. O filtro define quais registros entram no resumo.'],
+            ['Peso e valência', 'O AEE define o peso de 1 a 5 por quesito. Feliz = +1, Neutro = 0 e Triste = -1; nos períodos agregados, aparece a valência média.'],
+            ['Cálculo', 'P = peso × valência. Com S = soma dos pontos e W = soma dos pesos: Índice geral = ((S / W) + 1) × 50, de 0% a 100%.'],
+            ['Contribuições e períodos', 'Cada quesito é normalizado pela soma dos pesos; a soma das barras resulta no Índice geral. Períodos maiores são médias diárias, sem acumular pontos.'],
+            ['Interpretação', '0–20%: predominância negativa; 21–40%: tendência negativa; 41–49,99%: equilíbrio com tendência negativa; 50%: equilíbrio (ponto de referência); 51–60%: equilíbrio com tendência positiva; 61–80%: tendência positiva; 81–100%: predominância positiva.']
+        ],
+        'nota' => 'Fora do diário, o gráfico exige avaliações em todos os dias úteis do intervalo; feriados não são descontados. Use o índice como apoio à observação, considerando o contexto do aluno.'
     ],
     [
         'titulo' => 'Perfil do aluno e quesitos',
