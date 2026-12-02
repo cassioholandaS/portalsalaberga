@@ -123,6 +123,7 @@
             font-family: 'Nunito', sans-serif;
             background: linear-gradient(135deg, #F7F3E9 0%, #E8F4F8 100%);
         }
+        
 
         body.monochrome-theme {
             background: linear-gradient(135deg, #f2f2f2 0%, #e5e5e5 100%);
@@ -342,12 +343,6 @@
             color: #2D5016;
             font-weight: 500;
             font-family: 'Comfortaa', cursive;
-        }
-
-        .nav-link:focus,
-        .nav-link:focus-visible {
-            outline: none;
-            box-shadow: none;
         }
 
         .nav-link::after {
@@ -726,6 +721,7 @@
         *:focus {
             outline: 2px solid #F4A261;
             outline-offset: 2px;
+            border-radius: 4px;
         }
 
         #closeProjectsModal:focus,
@@ -824,14 +820,65 @@
             justify-content: space-between;
         }
 
-        .card-enhanced.event-card {
-            min-width: 0;
-            padding: 24px;
+        .events-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            align-items: stretch;
         }
 
-        .event-card .btn-primary {
+        .events-grid > .card-enhanced {
+            min-width: 0;
+            padding: 18px;
+        }
+
+        .events-grid .card-enhanced h3 {
+            font-size: 1.125rem;
+            line-height: 1.35;
+        }
+
+        .events-grid .card-enhanced .flex.items-center > div:first-child {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .events-grid .card-enhanced .flex.items-center > div:first-child i {
+            font-size: 1.25rem;
+        }
+
+        .events-grid .card-enhanced .btn-primary {
             width: 100%;
             justify-content: center;
+        }
+
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .events-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+
+            .events-grid > .card-enhanced {
+                grid-column: span 2;
+            }
+
+            .events-grid > .card-enhanced:nth-child(4) {
+                grid-column: 2 / span 2;
+            }
+
+            .events-grid > .card-enhanced:nth-child(5) {
+                grid-column: 4 / span 2;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .events-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+
+            .events-grid > .card-enhanced {
+                grid-column: auto;
+            }
         }
 
         .projects-modal {
@@ -1102,6 +1149,7 @@
         isScrolled: false,
         activeSection: 'home',
         accessibilityOpen: false,
+        fontSize: 'normal',
         
         init() {
             window.addEventListener('scroll', () => {
@@ -1130,6 +1178,23 @@
                     document.body.style.overflow = '';
                 }
             });
+        },
+        
+        increaseFontSize() {
+            if (this.fontSize === 'normal') this.fontSize = 'large';
+            else if (this.fontSize === 'small') this.fontSize = 'normal';
+            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
+        },
+        
+        decreaseFontSize() {
+            if (this.fontSize === 'normal') this.fontSize = 'small';
+            else if (this.fontSize === 'large') this.fontSize = 'normal';
+            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
+        },
+        
+        resetFontSize() {
+            this.fontSize = 'normal';
+            document.documentElement.style.fontSize = '16px';
         }
     }"
         class="ghibli-header sticky top-0 z-50 w-full transition-all duration-300"
@@ -1201,7 +1266,15 @@
                             </a>
                             <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php" 
                                class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
-                                <i class="fas fa-school mr-3"></i> Seleção EEEP's
+                                <i class="fa-solid fa-building mr-3"></i> Crede 01
+                            </a>
+                            <a href="https://crede9.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i> Crede 09
+                            </a>
+                            <a href="https://crede13.salaberga.com/app/subsystems/gerenciador_escolas/index.php" 
+                               class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i> Crede 13
                             </a>
                             
                         </div>
@@ -1473,16 +1546,16 @@
                     <p class="text-xl text-gray-600 max-w-3xl mx-auto">Fique por dentro das oportunidades e eventos da nossa escola</p>
                 </div>
                 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-stretch">
+                <div class="events-grid">
 
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
                                 <p class="text-gray-600 font-medium">Junho, 2026</p>
                             </div>
                         </div>
@@ -1496,31 +1569,31 @@
                     
                     
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Sistema de seleção</h3>
-                                <p class="text-gray-600 font-medium">Previsão: Dezembro, 2026</p>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Avaliação de Desempenho EPT</h3>
+                                <p class="text-gray-600 font-medium">Previsão: Novembro de 2026</p>
                             </div>
                         </div>
-                        <p class="text-gray-700 mb-6 leading-relaxed">Sistema de seleção da EEEP Salaberga Torquato Gomes de Matos pra futuros alunos!</p>
-                        <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php" target="_blank" class="btn-primary">
+                        <p class="text-gray-700 mb-6 leading-relaxed">Avaliação técnica para o curso de Meio Ambiente em 2026</p>
+                        <a href="https://avaliacaoemonitoramentoept.caeddigital.net/" target="_blank" class="btn-primary">
                             <i class="fas fa-external-link-alt mr-2"></i> Acesse aqui
                         </a>
                     </div>
 
 
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1533,13 +1606,13 @@
                     
                     
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1548,22 +1621,6 @@
                             <i class="fas fa-external-link-alt mr-2"></i> Acesse aqui
                         </a>
                     </div>     
-
-                    <div id="primeiros-projetos" class="card-enhanced event-card hover-scale">
-                        <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                                <i class="fas fa-code text-2xl text-white"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Meus Primeiros Projetos</h3>
-                                <p class="text-gray-600 font-medium">01 de dezembro, 2026</p>
-                            </div>
-                        </div>
-                        <p class="text-gray-700 mb-6 leading-relaxed">Conheça os primeiros projetos desenvolvidos e acompanhe o início da minha jornada na área de tecnologia.</p>
-                        <button type="button" id="openProjectsModal" class="btn-primary w-full justify-center">
-                            <i class="fas fa-folder-open mr-2"></i> Ver projetos
-                        </button>
-                    </div>
                     
 <!--                      
                     
@@ -1664,6 +1721,21 @@
                     
                     
 
+                    <div id="primeiros-projetos" class="card-enhanced event-card hover-scale">
+                        <div class="flex items-center mb-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fas fa-code text-2xl text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Meus Primeiros Projetos</h3>
+                                <p class="text-gray-600 font-medium">01 de dezembro, 2026</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-6 leading-relaxed">Conheça os primeiros projetos desenvolvidos e acompanhe o início da minha jornada na área de tecnologia.</p>
+                        <button type="button" id="openProjectsModal" class="btn-primary w-full justify-center">
+                            <i class="fas fa-folder-open mr-2"></i> Ver projetos
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1688,7 +1760,7 @@
             </div>
         </dialog>
 
-        <!-- Seção Galeria -->
+<!-- Seção Galeria -->
         <section id="galeria" class="ghibli-section bg-ghibli-cream">
             <div class="container mx-auto px-4">
                 <div class="text-center mb-16">
@@ -2618,6 +2690,34 @@
             });
         });
 
+        // Aplicar temas de acessibilidade
+        function applyTheme(theme) {
+            const html = document.documentElement;
+
+            html.classList.remove('theme-monochrome');
+
+            switch (theme) {
+                case 'monochrome':
+                    html.classList.add('theme-monochrome');
+                    document.body.style.filter = 'grayscale(100%)';
+                    break;
+                case 'original':
+                default:
+                    document.body.style.filter = 'none';
+                    break;
+            }
+        }
+
+        // Inicializar botões de tema
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('[data-theme]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const theme = this.getAttribute('data-theme');
+                    applyTheme(theme);
+                });
+            });
+        });
+
         // Animação de loading
         window.addEventListener('load', () => {
             document.body.classList.add('loaded');
@@ -2672,6 +2772,48 @@
     <!-- Link para o JS do Swiper -->
     <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
 
+    <script>
+        // Inicialização do Swiper para parceiros
+        const parceirosSwiper = new Swiper('.parceiros-swiper', {
+            slidesPerView: 2,
+            spaceBetween: 50,
+            loop: true,
+            autoplay: {
+                delay: 3000,
+                disableOnInteraction: false,
+            },
+            breakpoints: {
+                640: {
+                    slidesPerView: 3,
+                    spaceBetween: 50,
+                },
+                768: {
+                    slidesPerView: 4,
+                    spaceBetween: 50,
+                },
+                1024: {
+                    slidesPerView: 5,
+                    spaceBetween: 50,
+                },
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            effect: 'coverflow',
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 0,
+                depth: 100,
+                modifier: 1,
+                slideShadows: false,
+            },
+        });
+    </script>
     <script>
         const projectsModal = document.getElementById('projectsModal');
         const openProjectsModalButton = document.getElementById('openProjectsModal');
@@ -2893,48 +3035,6 @@
         }
     </script>
 
-    <script>
-        // Inicialização do Swiper para parceiros
-        const parceirosSwiper = new Swiper('.parceiros-swiper', {
-            slidesPerView: 2,
-            spaceBetween: 50,
-            loop: true,
-            autoplay: {
-                delay: 3000,
-                disableOnInteraction: false,
-            },
-            breakpoints: {
-                640: {
-                    slidesPerView: 3,
-                    spaceBetween: 50,
-                },
-                768: {
-                    slidesPerView: 4,
-                    spaceBetween: 50,
-                },
-                1024: {
-                    slidesPerView: 5,
-                    spaceBetween: 50,
-                },
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            },
-            effect: 'coverflow',
-            coverflowEffect: {
-                rotate: 0,
-                stretch: 0,
-                depth: 100,
-                modifier: 1,
-                slideShadows: false,
-            },
-        });
-    </script>
 </body>
 
 </html>
