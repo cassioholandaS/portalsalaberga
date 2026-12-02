@@ -1148,8 +1148,6 @@
         mobileMenuOpen: false, 
         isScrolled: false,
         activeSection: 'home',
-        accessibilityOpen: false,
-        fontSize: 'normal',
         
         init() {
             window.addEventListener('scroll', () => {
@@ -1178,23 +1176,6 @@
                     document.body.style.overflow = '';
                 }
             });
-        },
-        
-        increaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'large';
-            else if (this.fontSize === 'small') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        decreaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'small';
-            else if (this.fontSize === 'large') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        resetFontSize() {
-            this.fontSize = 'normal';
-            document.documentElement.style.fontSize = '16px';
         }
     }"
         class="ghibli-header sticky top-0 z-50 w-full transition-all duration-300"
@@ -2356,7 +2337,7 @@
 
             <button @click="toggleScreenReader()" :aria-pressed="isGuiding" :aria-label="isGuiding ? 'Desativar orientação por voz' : 'Ativar orientação por voz'" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
                 <i class="fas fa-ear-listen"></i>
-                <span x-text="isGuiding ? 'Orientação por voz ativada' : 'Leitor de Tela'"></span>
+                <span x-text="isGuiding ? 'Orientação por voz ativada' : 'Orientação por voz'"></span>
             </button>
 
              <div x-data="{ contrastThemeOpen: false }" class="relative">
@@ -2687,34 +2668,6 @@
                         navLink.classList.add('active');
                     }
                 }
-            });
-        });
-
-        // Aplicar temas de acessibilidade
-        function applyTheme(theme) {
-            const html = document.documentElement;
-
-            html.classList.remove('theme-monochrome');
-
-            switch (theme) {
-                case 'monochrome':
-                    html.classList.add('theme-monochrome');
-                    document.body.style.filter = 'grayscale(100%)';
-                    break;
-                case 'original':
-                default:
-                    document.body.style.filter = 'none';
-                    break;
-            }
-        }
-
-        // Inicializar botões de tema
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('[data-theme]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const theme = this.getAttribute('data-theme');
-                    applyTheme(theme);
-                });
             });
         });
 
