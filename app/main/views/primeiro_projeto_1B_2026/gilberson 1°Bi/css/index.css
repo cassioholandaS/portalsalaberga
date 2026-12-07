@@ -1,0 +1,157 @@
+ body {
+     background-color: #0b1120;
+ }
+
+ nav {
+     background-color: darkblue;
+     border-radius: 2px solid rgb(13, 61, 163);
+     padding: 10px;
+     text-align: center;
+     margin: 20px 0; 
+}
+
+ nav a {
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        padding: 10px 15px;
+        transition: 0.3s;
+        margin: 5px;
+        border-radius: 8px;
+        font-size: 27px;
+ }
+
+nav a:hover {
+    
+    background-color: darkblue;
+    transform: scale(1.15);
+     display: inline-block;
+    color: white;
+    background-color: #2548FF;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 15px;
+    transition: 0.3s;
+    margin: 5px;
+    border-radius: 8px;
+ }
+
+ h1 {
+     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+     font-size: 50px;
+     color: white;
+     border-bottom: 2px solid darkblue;
+     text-align: center;
+     display: block;
+ }
+
+ h2 {
+     font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+     font-size: 35px;
+     color: white;
+    border-bottom: 2px solid darkblue;
+    display: inline-block;
+ }
+
+ h3 {
+    font-size: 35px;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+    border-bottom: 2px solid darkblue;
+    display: inline-block;
+}
+
+ p {
+     font-size: 27px;
+     font-family: Verdana, Geneva, Tahoma, sans-serif;
+     color: white;
+     padding: 10px 0;
+ }
+
+ li {
+color: white;
+font-family: Verdana, Geneva, Tahoma, sans-serif;
+font-size: 27px;
+}
+
+ hr {
+    border: none;
+    height: 5px;
+    background-color: rgb(78, 78, 78);
+    margin: 35px 0;
+ }
+
+ .picar {
+    font-size: 50px;
+    animation: piscar 3s infinite;
+    background-color: red;
+     display: inline-block;
+     border-radius: 12px;
+ }
+ footer {
+     position: fixed;
+     bottom: 10px;
+     left: 0;
+     width: 100%;
+     text-align: left;
+     padding: 10px 0;
+ }
+
+ .galeria {
+    text-align: center;
+    margin: 30px;
+ }
+
+.secao-apresentacao {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;         
+  max-width: 800px !important;
+  margin: 20px auto !important;
+}
+
+.imagem-pequena {
+  width: 120px !important;      
+  height: 120px !important;      
+  object-fit: cover !important;  
+  border-radius: 50px!important; 
+  border: 2px solid #38bdf8 !important; 
+}
+
+ .galeria h2 {
+    color: white;
+    font: 30px;
+    margin-bottom: 20px;
+ }
+
+.imagens {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.imagens img {
+  width: 350px;    
+  height: 250px;     
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  transition: transform 0.5s ease, box-shadow 0.3s ease;
+}
+
+.imagens img:hover {
+  transform: scale(1.10); 
+  box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+ a {
+     font-family: Georgia, 'Times New Roman', Times, serif;
+     color: white;
+     font-size: 120px;
+     border-radius: 5px;
+     display: inline-block;
+     text-align: center;
+ }

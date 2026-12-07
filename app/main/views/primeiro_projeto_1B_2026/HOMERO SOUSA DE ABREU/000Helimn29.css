@@ -1,0 +1,33 @@
+body {
+  background-color: black;
+  color: white;
+  font-family: Arial, helvetica,sans-serif;
+  
+  
+}
+body h1{
+ color: grey; 
+  font-family: Arial, helvetica,sans-serif;
+  
+}
+body h2{
+ color: grey;
+font-family: Arial, helvetica,sans-serif;
+    
+}
+ul {
+  list-style-type: none;
+}
+a{
+  color:purple;
+  text-decoration: none;
+  
+}
+img {
+  height:250px;
+  font-weight:200px;
+}
+.tres {
+  height:115px;
+  font-weight:125px;
+}

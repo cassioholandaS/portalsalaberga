@@ -1,0 +1,10 @@
+body {
+    background-color: black;
+}
+
+.imagens {
+    display: block;
+    width: 50%;
+    margin: auto;
+    height: auto;
+}

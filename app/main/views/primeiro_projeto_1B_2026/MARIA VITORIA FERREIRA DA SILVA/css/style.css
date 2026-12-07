@@ -1,0 +1,206 @@
+{
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #fffaf2;
+    color: #244b43;
+
+}
+
+/* CABEÇALHO */
+
+.topo {
+    background-color: #e5eee6;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.topo h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.topo p {
+    margin-top: 5px;
+}
+
+/* MENU */
+
+.menu {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.menu a {
+    color: #244b43;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 5px;
+}
+
+.menu a:hover {
+    color: #c47c24;
+}
+
+/* APRESENTAÇÃO */
+
+.apresentacao {
+    text-align: center;
+    padding: 30px 8%;
+}
+
+.apresentacao p {
+    max-width: 750px;
+    margin: 15px auto;
+    line-height: 1.7;
+}
+
+.foto-principal {
+    display: block;
+    width: 80%;
+    max-width: 600px;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 20px auto;
+}
+
+/* LUGARES */
+
+.lugares {
+    text-align: center;
+    padding: 30px 6%;
+}
+
+.lugares > p {
+    line-height: 1.6;
+}
+
+/* CARTÕES */
+
+.cartoes {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.cartao {
+    background-color: white;
+    width: 280px;
+    padding: 15px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 5px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s;
+}
+
+.cartao:hover {
+    transform: translateY(-5px);
+}
+
+.cartao img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.cartao h3 {
+    color: #315b50;
+}
+
+.cartao p {
+    line-height: 1.6;
+}
+
+.cartao a,
+.botao {
+    display: inline-block;
+    background-color: #4d786c;
+    color: white;
+    padding: 9px 18px;
+    border-radius: 20px;
+    text-decoration: none;
+margin-top: 8px;
+}
+
+.cartao a:hover,
+.botao:hover {
+    background-color: #315b50;
+}
+
+/* SOBRE */
+
+.sobre {
+    background-color: #e5eee6;
+    text-align: center;
+    padding: 35px 8%;
+}
+
+.sobre p {
+    max-width: 750px;
+    margin: 15px auto;
+    line-height: 1.7;
+}
+
+/* RODAPÉ */
+
+.rodape {
+    background-color: #244b43;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.rodape a {
+    color: #ffe0a3;
+    text-decoration: none;
+}
+
+.rodape a:hover {
+    text-decoration: underline;
+}
+
+/* CELULARES */
+
+@media (max-width: 600px) {
+
+    .topo h1 {
+        font-size: 28px;
+    }
+
+    .menu {
+        gap: 12px;
+    }
+
+    .apresentacao {
+        padding: 25px 6%;
+    }
+
+    .foto-principal {
+        width: 100%;
+        height: 180px;
+    }
+
+    .cartoes {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .cartao {
+        width: 100%;
+        max-width: 350px;
+    }
+
+}

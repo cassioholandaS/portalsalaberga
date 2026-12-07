@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delicias Da Val</title>
+<!-- Ligação ao CSS externo -->
+<link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+
+<!-- Cabeçalho e Menu de Navegação -->
+<header>
+<h1>Delícias da Val</h1>
+<nav>
+    <a href="../index.html">Início</a>
+    <a href="p2.html">Quem Somos</a>
+    <a href="p3.html">Confeitaria</a>
+    <a href="p4.html">Salgados</a>
+    <a href="p5.html">Contato</a>
+</nav>
+</header>
+
+<!-- Conteúdo da Página confeitaria -->
+<main> 
+    <h2> Nossa Confeitaria & Doces artesanais </h2>
+    <!--DUAS FOTOS: bolo e ovos  -->
+    <div style=" display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+        <img src="../img/foto bolo.jpeg" alt=" bolo decorado"> 
+        <img src="../img/foto ovos.jpeg" alt=" ovos de pascoa">
+     </div>
+     
+     <p> 
+        A confeitaria é uma de suas grandes paixões, onde a criatividade e a doçura se encontram em cada detalhe. 
+        cada receita é preparada com ingredientes selecionados, transformando momentos especiais em memórias inesquecíveis.
+     </p>
+
+     <p> 
+        No cardápio diário e por encomenda, destacam-se os <strong> bolos artísticos e caseiros</strong>, uma grande variedade de <strong> docinhos tradicionais e gourmet</strong>,
+        os clássicos <strong> bem-casados </strong> que derretem na boca e <strong> sobremesas irresistíveis </strong> para qualquer celebração. 
+     </p>
+
+     <p> 
+        Além disso, o carinho e a dedicação também se fazem presentes em épocas festivas: durante o perído da <strong> Páscoa </strong>,  a produção ganha um toque ainda mais mágico com os tradicionais e recheados <strong> ovos de Páscoa artesanais </strong>
+        , muito aguardados por todos os seus clientes.
+     </p>
+</main> 
+
+<!-- Rodapé -->
+<footer>
+<p>© 2026 Delicías Da Val - Todos os direitos reservados.</p>
+</footer>
+
+<script data-salaberga-portal-back-button>
+(function () {
+    var marker = '/app/main/';
+    var path = window.location.pathname;
+    var markerIndex = path.indexOf(marker);
+    var portalUrl = markerIndex >= 0
+        ? window.location.origin + path.substring(0, markerIndex) + marker + 'index.php'
+        : window.location.origin + '/';
+
+    var style = document.createElement('style');
+    style.textContent = '#salaberga-portal-back{position:fixed!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:10px 14px!important;border:1px solid rgba(45,80,22,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.96)!important;color:#2d5016!important;text-decoration:none!important;font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important;line-height:1!important;backdrop-filter:blur(6px)!important}#salaberga-portal-back:hover{background:#7fb069!important;border-color:#7fb069!important;color:#fff!important}#salaberga-portal-back:focus,#salaberga-portal-back:focus-visible,#salaberga-portal-back:active{outline:none!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important}@media(max-width:640px){#salaberga-portal-back{min-height:38px!important;padding:9px 12px!important;font-size:13px!important}}';
+    document.head.appendChild(style);
+
+    function projectFolder(pathname) {
+        var collection = '/primeiro_projeto_1B_2026/';
+        var start = pathname.indexOf(collection);
+        if (start < 0) return '';
+        var rest = pathname.substring(start + collection.length);
+        var folder = rest.split('/')[0];
+        return folder ? collection + folder : collection;
+    }
+
+    var currentFolder = projectFolder(window.location.pathname);
+    var previousSessionPage = sessionStorage.getItem('primeiroProjetoPreviousPage') || '';
+    var referrer = null;
+    try { if (document.referrer) referrer = new URL(document.referrer); } catch (error) {}
+    var cameFromSameProject = false;
+
+    if (referrer && referrer.origin === window.location.origin
+        && projectFolder(referrer.pathname) === currentFolder
+        && referrer.pathname !== window.location.pathname) {
+        cameFromSameProject = true;
+    } else if (previousSessionPage
+        && previousSessionPage !== window.location.pathname
+        && projectFolder(previousSessionPage) === currentFolder) {
+        cameFromSameProject = true;
+    }
+
+    sessionStorage.setItem('primeiroProjetoPreviousPage', window.location.pathname);
+
+    var link = document.createElement('a');
+    link.id = 'salaberga-portal-back';
+    link.href = portalUrl;
+
+    if (cameFromSameProject) {
+        link.textContent = '← Voltar';
+        link.setAttribute('aria-label', 'Voltar para a página anterior do projeto');
+    } else {
+        link.textContent = '← Voltar ao portal';
+        link.setAttribute('aria-label', 'Voltar ao portal');
+    }
+
+    link.addEventListener('click', function (event) {
+        if (cameFromSameProject && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+        } else {
+            sessionStorage.setItem('openPrimeirosProjetosModal', '1');
+        }
+    });
+    document.body.appendChild(link);
+
+    function placeButton() {
+        var candidates = [
+            { right: '16px', bottom: '16px' },
+            { left: '16px', bottom: '16px' },
+            { right: '16px', top: '16px' },
+            { left: '16px', top: '16px' }
+        ];
+        var blockers = Array.prototype.slice.call(document.querySelectorAll('header, nav, [role="navigation"], .navbar, .menu, .header'))
+            .filter(function (element) {
+                var rect = element.getBoundingClientRect();
+                var elementStyle = window.getComputedStyle(element);
+                return rect.width > 0 && rect.height > 0 && elementStyle.visibility !== 'hidden';
+            });
+        var width = Math.min(link.offsetWidth || 170, 220);
+        var height = link.offsetHeight || 40;
+        var gutter = 16;
+        var selected = candidates[0];
+
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            var rect = {
+                left: candidate.left ? gutter : window.innerWidth - gutter - width,
+                right: candidate.right ? window.innerWidth - gutter : gutter + width,
+                top: candidate.top ? gutter : window.innerHeight - gutter - height,
+                bottom: candidate.bottom ? window.innerHeight - gutter : gutter + height
+            };
+            var overlap = blockers.some(function (element) {
+                var block = element.getBoundingClientRect();
+                return rect.left < block.right && rect.right > block.left && rect.top < block.bottom && rect.bottom > block.top;
+            });
+            if (!overlap) { selected = candidate; break; }
+        }
+
+        candidates.forEach(function (candidate) {
+            Object.keys(candidate).forEach(function (property) { link.style.removeProperty(property); });
+        });
+        link.style.setProperty('left', selected.left || 'auto', 'important');
+        link.style.setProperty('right', selected.right || 'auto', 'important');
+        link.style.setProperty('top', selected.top || 'auto', 'important');
+        link.style.setProperty('bottom', selected.bottom || 'auto', 'important');
+    }
+
+    placeButton();
+    window.addEventListener('resize', placeButton);
+    window.addEventListener('load', placeButton);
+}());
+</script></body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protagonista</title>
+     <nav>
+        <a href="index.html">Início</a>
+        <a href="prota.html">Protagonista</a>
+        <a href="personagens.html">Personagens</a>
+        <a href="historia.html">história</a>
+        <a href="investigacao.html">Investigações</a>
+        <a href="filme.html">Filmes</a>
+        <a href="livro.html">Livros</a>
+        <a href="curiosidade.html">Curiosidades</a>
+    </nav>
+    <link rel="stylesheet" href="../CSS/estilo.css">
+</head>
+<body>
+    <h1>Conhecendo Enola</h1>
+    <div class="img">
+        <img src="c:\Users\Pedro Lucas\Desktop\Pedro Lucas Da Silva Prado\img\enola curiosa.webp">
+    </div>
+    <h2>Quem é Enola Holmes ?</h2>
+     <div class="esquerda">
+         <img src="c:\Users\Pedro Lucas\Desktop\Pedro Lucas Da Silva Prado\img\enola.jpg">
+    <p>Enola Holmes é a protagonista de uma série de histórias de mistério escrita pela autora americana Nancy Springer. Ela é a irmã mais nova de Sherlock e Mycroft Holmes e vive suas aventuras na Inglaterra durante o final do século XIX. Diferentemente de seus irmãos, Enola cresceu principalmente sob os cuidados de sua mãe, Eudoria, que lhe proporcionou uma educação pouco convencional para as meninas daquela época. Desde pequena, aprendeu sobre literatura, ciências, observação, raciocínio e diferentes formas de interpretar o mundo. Sua personalidade é marcada pela curiosidade, coragem, criatividade e independência. Enola não gosta de seguir regras simplesmente porque foram estabelecidas por outras pessoas. Ela prefere questionar, investigar e encontrar suas próprias respostas.</p>
+    </div>
+    <h2>Sua infância</h2>
+    <div class="img">
+        <img src="c:\Users\Pedro Lucas\Desktop\Pedro Lucas Da Silva Prado\img\enola x eudoria.jpg">
+    </div>
+    <p>A infância de Enola foi bastante diferente daquela vivida por outras meninas da sociedade vitoriana. Sua mãe acreditava que as mulheres deveriam ter liberdade para aprender, pensar e decidir sobre suas próprias vidas.Por isso, Eudoria ensinou à filha conhecimentos variados, incentivando sua inteligência e capacidade de resolver problemas. Essa educação teve grande influência na formação de Enola, preparando-a para enfrentar situações difíceis e solucionar mistérios.</p>
+    <h2>Personalidade</h2>
+    <div class="direita">
+        <img src="c:\Users\Pedro Lucas\Desktop\Pedro Lucas Da Silva Prado\img\enola braços cruzados.jpg">
+    
+    <p>Enola possui uma capacidade especial de perceber detalhes que muitas pessoas ignoram. Durante suas investigações, utiliza o raciocínio lógico, a interpretação de mensagens, a observação do comportamento das pessoas e sua criatividade para encontrar respostas. Entre suas principais habilidades estão: Observação, dedução, disfarce, criatividade e conhecimento.</p>
+    </div>
+    <h2>Busca por independência</h2>
+    <div class="img">
+        <img src="c:\Users\Pedro Lucas\Desktop\Pedro Lucas Da Silva Prado\img\enola fugindo ia.jpg">
+    </div>
+    <p>Um dos principais aspectos da personagem é sua luta para conquistar autonomia. Em uma sociedade na qual muitas mulheres tinham suas escolhas limitadas, Enola procura construir seu próprio caminho. Sua história mostra a importância da educação, da liberdade de pensamento e da confiança nas próprias capacidades. Ao longo de suas aventuras, ela aprende que não precisa viver à sombra de seus irmãos para conquistar reconhecimento.</p>
+<script data-salaberga-portal-back-button>
+(function () {
+    var marker = '/app/main/';
+    var path = window.location.pathname;
+    var markerIndex = path.indexOf(marker);
+    var portalUrl = markerIndex >= 0
+        ? window.location.origin + path.substring(0, markerIndex) + marker + 'index.php'
+        : window.location.origin + '/';
+
+    var style = document.createElement('style');
+    style.textContent = '#salaberga-portal-back{position:fixed!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:10px 14px!important;border:1px solid rgba(45,80,22,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.96)!important;color:#2d5016!important;text-decoration:none!important;font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important;line-height:1!important;backdrop-filter:blur(6px)!important}#salaberga-portal-back:hover{background:#7fb069!important;border-color:#7fb069!important;color:#fff!important}#salaberga-portal-back:focus,#salaberga-portal-back:focus-visible,#salaberga-portal-back:active{outline:none!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important}@media(max-width:640px){#salaberga-portal-back{min-height:38px!important;padding:9px 12px!important;font-size:13px!important}}';
+    document.head.appendChild(style);
+
+    function projectFolder(pathname) {
+        var collection = '/primeiro_projeto_1B_2026/';
+        var start = pathname.indexOf(collection);
+        if (start < 0) return '';
+        var rest = pathname.substring(start + collection.length);
+        var folder = rest.split('/')[0];
+        return folder ? collection + folder : collection;
+    }
+
+    var currentFolder = projectFolder(window.location.pathname);
+    var previousSessionPage = sessionStorage.getItem('primeiroProjetoPreviousPage') || '';
+    var referrer = null;
+    try { if (document.referrer) referrer = new URL(document.referrer); } catch (error) {}
+    var cameFromSameProject = false;
+
+    if (referrer && referrer.origin === window.location.origin
+        && projectFolder(referrer.pathname) === currentFolder
+        && referrer.pathname !== window.location.pathname) {
+        cameFromSameProject = true;
+    } else if (previousSessionPage
+        && previousSessionPage !== window.location.pathname
+        && projectFolder(previousSessionPage) === currentFolder) {
+        cameFromSameProject = true;
+    }
+
+    sessionStorage.setItem('primeiroProjetoPreviousPage', window.location.pathname);
+
+    var link = document.createElement('a');
+    link.id = 'salaberga-portal-back';
+    link.href = portalUrl;
+
+    if (cameFromSameProject) {
+        link.textContent = '← Voltar';
+        link.setAttribute('aria-label', 'Voltar para a página anterior do projeto');
+    } else {
+        link.textContent = '← Voltar ao portal';
+        link.setAttribute('aria-label', 'Voltar ao portal');
+    }
+
+    link.addEventListener('click', function (event) {
+        if (cameFromSameProject && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+        } else {
+            sessionStorage.setItem('openPrimeirosProjetosModal', '1');
+        }
+    });
+    document.body.appendChild(link);
+
+    function placeButton() {
+        var candidates = [
+            { right: '16px', bottom: '16px' },
+            { left: '16px', bottom: '16px' },
+            { right: '16px', top: '16px' },
+            { left: '16px', top: '16px' }
+        ];
+        var blockers = Array.prototype.slice.call(document.querySelectorAll('header, nav, [role="navigation"], .navbar, .menu, .header'))
+            .filter(function (element) {
+                var rect = element.getBoundingClientRect();
+                var elementStyle = window.getComputedStyle(element);
+                return rect.width > 0 && rect.height > 0 && elementStyle.visibility !== 'hidden';
+            });
+        var width = Math.min(link.offsetWidth || 170, 220);
+        var height = link.offsetHeight || 40;
+        var gutter = 16;
+        var selected = candidates[0];
+
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            var rect = {
+                left: candidate.left ? gutter : window.innerWidth - gutter - width,
+                right: candidate.right ? window.innerWidth - gutter : gutter + width,
+                top: candidate.top ? gutter : window.innerHeight - gutter - height,
+                bottom: candidate.bottom ? window.innerHeight - gutter : gutter + height
+            };
+            var overlap = blockers.some(function (element) {
+                var block = element.getBoundingClientRect();
+                return rect.left < block.right && rect.right > block.left && rect.top < block.bottom && rect.bottom > block.top;
+            });
+            if (!overlap) { selected = candidate; break; }
+        }
+
+        candidates.forEach(function (candidate) {
+            Object.keys(candidate).forEach(function (property) { link.style.removeProperty(property); });
+        });
+        link.style.setProperty('left', selected.left || 'auto', 'important');
+        link.style.setProperty('right', selected.right || 'auto', 'important');
+        link.style.setProperty('top', selected.top || 'auto', 'important');
+        link.style.setProperty('bottom', selected.bottom || 'auto', 'important');
+    }
+
+    placeButton();
+    window.addEventListener('resize', placeButton);
+    window.addEventListener('load', placeButton);
+}());
+</script></body>
+</html>

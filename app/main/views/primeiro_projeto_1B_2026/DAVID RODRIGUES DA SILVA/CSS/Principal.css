@@ -1,0 +1,31 @@
+.fundo{
+    background-image: url("../Imagens/f0vtwrjvrdze1.png");
+}
+
+.principal{
+    color: rgb(26, 201, 35);
+    font-style: italic;
+    font-size: 50px;
+}
+
+
+.texto{
+    color: rgb(0, 0, 0);
+    font-style: oblique;
+    font-size: 40px;
+}
+
+
+
+.obs{
+    color: rgb(5, 173, 33);
+    font-style: oblique;
+    font-size: 38px;
+}
+
+.nome{
+    color: magenta;
+    font-style: italic;
+    font-size: 40px;
+}
+

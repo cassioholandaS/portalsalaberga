@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serras do Ceará</title>
+     <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="topo" id="inicio">
+        <h1>Serras do Ceará</h1>
+        <p>Descubra paisagens verdes e encantadoras!</p>
+
+        <div class="menu">
+            <a href="index.html">Início</a>
+            <a href="Praias.html">Praias</a>
+            <a href="Serras.html">Serras</a>
+            <a href="Cultura.html">Cultura</a>
+            <a href="Sobre.html">Sobre</a>
+        </div>
+    </div>
+
+    <div class="apresentacao">
+        <h2>Conheça as serras cearenses</h2>
+
+        <p>
+            Além das praias, o Ceará também possui serras
+            com muita vegetação, clima agradável e belas paisagens.
+            São lugares especiais para quem gosta de natureza.
+        </p>
+    </div>
+
+    <div class="lugares">
+        <h2>Destinos para conhecer</h2>
+
+        <div class="cartoes">
+
+            <div class="cartao">
+                <img
+                    src="https://guaramiranga.com.br/wp-content/uploads/2022/06/GUaramiranga.jpg"
+                    alt="Vegetação da Serra de Guaramiranga">
+
+                <h3>Serra de Guaramiranga</h3>
+
+                <p>
+                   Conhecida popularmente como a "Suíça Cearense" ou "Suíça Nordestina",
+                    a região é famosa por oferecer um clima ameno e frio.
+                </p>
+            </div>
+
+            <div class="cartao">
+                <img
+                    src="https://www.viajali.com.br/wp-content/uploads/2022/04/serra-da-ibiapaba-1.jpg"
+                    alt="Serra da Ibiapaba">
+
+                <h3>Serra da Ibiapaba</h3>
+
+                <p>
+                    Região de belas paisagens, natureza e
+                    lugares agradáveis para visitar.
+                </p>
+            </div>
+
+            <div class="cartao">
+                <img
+                    src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/05/c6/17/caption.jpg?w=1200&h=-1&s=1"
+                    alt="Serra de Ubajara">
+
+                <h3>Serra de Ubajara</h3>
+
+                <p>
+                    Destaca-se por suas belezas naturais e
+                    pelo Parque Nacional de Ubajara.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="sobre">
+        <h2>Natureza e preservação</h2>
+
+        <p>
+            As serras são importantes para a preservação
+            ambiental e abrigam diferentes espécies de plantas
+            e animais. Conhecer esses lugares também é aprender
+            a valorizar a natureza.
+        </p>
+    </div>
+
+    <div class="rodape">
+        <p>Explorar o Ceará — conheça e valorize nossa terra!</p>
+        <a href="index.html">Voltar ao início</a>
+    </div>
+
+<script data-salaberga-portal-back-button>
+(function () {
+    var marker = '/app/main/';
+    var path = window.location.pathname;
+    var markerIndex = path.indexOf(marker);
+    var portalUrl = markerIndex >= 0
+        ? window.location.origin + path.substring(0, markerIndex) + marker + 'index.php'
+        : window.location.origin + '/';
+
+    var style = document.createElement('style');
+    style.textContent = '#salaberga-portal-back{position:fixed!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:10px 14px!important;border:1px solid rgba(45,80,22,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.96)!important;color:#2d5016!important;text-decoration:none!important;font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important;line-height:1!important;backdrop-filter:blur(6px)!important}#salaberga-portal-back:hover{background:#7fb069!important;border-color:#7fb069!important;color:#fff!important}#salaberga-portal-back:focus,#salaberga-portal-back:focus-visible,#salaberga-portal-back:active{outline:none!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important}@media(max-width:640px){#salaberga-portal-back{min-height:38px!important;padding:9px 12px!important;font-size:13px!important}}';
+    document.head.appendChild(style);
+
+    function projectFolder(pathname) {
+        var collection = '/primeiro_projeto_1B_2026/';
+        var start = pathname.indexOf(collection);
+        if (start < 0) return '';
+        var rest = pathname.substring(start + collection.length);
+        var folder = rest.split('/')[0];
+        return folder ? collection + folder : collection;
+    }
+
+    var currentFolder = projectFolder(window.location.pathname);
+    var previousSessionPage = sessionStorage.getItem('primeiroProjetoPreviousPage') || '';
+    var referrer = null;
+    try { if (document.referrer) referrer = new URL(document.referrer); } catch (error) {}
+    var cameFromSameProject = false;
+
+    if (referrer && referrer.origin === window.location.origin
+        && projectFolder(referrer.pathname) === currentFolder
+        && referrer.pathname !== window.location.pathname) {
+        cameFromSameProject = true;
+    } else if (previousSessionPage
+        && previousSessionPage !== window.location.pathname
+        && projectFolder(previousSessionPage) === currentFolder) {
+        cameFromSameProject = true;
+    }
+
+    sessionStorage.setItem('primeiroProjetoPreviousPage', window.location.pathname);
+
+    var link = document.createElement('a');
+    link.id = 'salaberga-portal-back';
+    link.href = portalUrl;
+
+    if (cameFromSameProject) {
+        link.textContent = '← Voltar';
+        link.setAttribute('aria-label', 'Voltar para a página anterior do projeto');
+    } else {
+        link.textContent = '← Voltar ao portal';
+        link.setAttribute('aria-label', 'Voltar ao portal');
+    }
+
+    link.addEventListener('click', function (event) {
+        if (cameFromSameProject && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+        } else {
+            sessionStorage.setItem('openPrimeirosProjetosModal', '1');
+        }
+    });
+    document.body.appendChild(link);
+
+    function placeButton() {
+        var candidates = [
+            { right: '16px', bottom: '16px' },
+            { left: '16px', bottom: '16px' },
+            { right: '16px', top: '16px' },
+            { left: '16px', top: '16px' }
+        ];
+        var blockers = Array.prototype.slice.call(document.querySelectorAll('header, nav, [role="navigation"], .navbar, .menu, .header'))
+            .filter(function (element) {
+                var rect = element.getBoundingClientRect();
+                var elementStyle = window.getComputedStyle(element);
+                return rect.width > 0 && rect.height > 0 && elementStyle.visibility !== 'hidden';
+            });
+        var width = Math.min(link.offsetWidth || 170, 220);
+        var height = link.offsetHeight || 40;
+        var gutter = 16;
+        var selected = candidates[0];
+
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            var rect = {
+                left: candidate.left ? gutter : window.innerWidth - gutter - width,
+                right: candidate.right ? window.innerWidth - gutter : gutter + width,
+                top: candidate.top ? gutter : window.innerHeight - gutter - height,
+                bottom: candidate.bottom ? window.innerHeight - gutter : gutter + height
+            };
+            var overlap = blockers.some(function (element) {
+                var block = element.getBoundingClientRect();
+                return rect.left < block.right && rect.right > block.left && rect.top < block.bottom && rect.bottom > block.top;
+            });
+            if (!overlap) { selected = candidate; break; }
+        }
+
+        candidates.forEach(function (candidate) {
+            Object.keys(candidate).forEach(function (property) { link.style.removeProperty(property); });
+        });
+        link.style.setProperty('left', selected.left || 'auto', 'important');
+        link.style.setProperty('right', selected.right || 'auto', 'important');
+        link.style.setProperty('top', selected.top || 'auto', 'important');
+        link.style.setProperty('bottom', selected.bottom || 'auto', 'important');
+    }
+
+    placeButton();
+    window.addEventListener('resize', placeButton);
+    window.addEventListener('load', placeButton);
+}());
+</script></body>
+</html>

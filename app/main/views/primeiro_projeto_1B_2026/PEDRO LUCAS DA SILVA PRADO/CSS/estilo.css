@@ -1,0 +1,94 @@
+body{
+    background-color: #f1e5df;
+    color: #312d29;
+    text-align: center;
+    position: relative;
+}
+h1{
+    color: #253C35;
+    border-bottom: 3px solid #B39466;
+    font-family: 'playfair display';
+    font-size: 40px;
+}
+h2{
+    color: #702F35;
+    border-bottom: 2px solid #B39466;
+    font-family: 'cinzel';
+    font-size: 30px;
+}
+h3{
+    font-family: 'cinzel';
+    font-size: 25px;
+    border-bottom: 2px solid #9B6845;
+}
+p{
+    font-family: 'lora';
+    font-size: 20px;
+    color: #3b3028;
+}
+ul{
+    font-size: 20px;
+    color: #3b3028;
+}
+nav{
+    background-color: #253C35;
+     padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+nav a{
+    color: #f1e5df;
+    transition: 0.3s;
+}
+nav a: hover {
+color: #b39466;
+background-color: #702f35;
+font-size: 17px;
+transform: translateY(-3px);
+}
+ul {
+    width: fit-content;
+    margin: auto;
+    text-align: left;
+}
+div img {
+    width: 400px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 3px 3px 10px #00000050;
+    transition: transform 0.4s ease;
+}
+div img:hover {
+    transform: scale(1.05);
+}
+.esquerda, .direita {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    width: 85%;
+    margin: 30px auto;
+}
+.esquerda {
+    flex-direction: row;
+}
+.direita {
+    flex-direction: row-reverse;
+}
+div.img2 img {
+    width: 250px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 3px 3px 10px #00000050;
+    transition: transform 0.4s ease;
+}
+ol li {
+    margin-bottom: 25px;
+    padding: 15px;
+    border-left: 4px solid #9B6845;
+    background-color: rgba(155, 104, 69, 0.08);
+    list-style-position: inside;
+}

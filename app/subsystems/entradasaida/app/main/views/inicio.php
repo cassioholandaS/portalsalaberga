@@ -8677,7 +8677,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <header class="absence-header">
             <div class="absence-title">
                 <span class="absence-title-mark" aria-hidden="true"><i class="fas fa-user-xmark"></i></span>
-                <div><p class="absence-print-title">Comprovante de ausências</p><p class="absence-school-name">ESCOLA SALABERGA</p><h1>Ausências Registradas</h1><p class="absence-lead">A apuração de hoje é liberada após 13h20; uma saída registrada na data consultada remove o aluno da lista.</p><p class="absence-report-date" data-absence-report-date></p></div>
+                <div><p class="absence-print-title">Comprovante de ausências</p><p class="absence-school-name">ESCOLA SALABERGA</p><h1>Ausências Registradas</h1><p class="absence-lead">A apuração de hoje é liberada após 13h20. Saídas registradas e regras de presença automática removem alunos da lista.</p><p class="absence-report-date" data-absence-report-date></p></div>
             </div>
             <div class="absence-count" aria-live="polite"><i class="fas fa-list-check" aria-hidden="true"></i><strong data-absence-count>0</strong><span data-absence-count-label>ausentes</span></div>
         </header>
@@ -8689,7 +8689,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <select id="absence-class" data-absence-class>
                     <option value="">Todas as turmas</option>
                     <?php foreach ($turmasConsultaSaida as $turmaConsulta) {
-                        if (!in_array((int) $turmaConsulta['id_turma'], [9, 10, 11, 12], true)) continue;
+                        if (!in_array((string) $turmaConsulta['ano'], ['1 ano', '2 ano', '3 ano'], true)) continue;
                     ?>
                         <option value="<?= (int) $turmaConsulta['id_turma'] ?>"><?= htmlspecialchars(ucfirst((string) $turmaConsulta['ano']) . ' ' . strtoupper((string) $turmaConsulta['turma']), ENT_QUOTES, 'UTF-8') ?></option>
                     <?php } ?>

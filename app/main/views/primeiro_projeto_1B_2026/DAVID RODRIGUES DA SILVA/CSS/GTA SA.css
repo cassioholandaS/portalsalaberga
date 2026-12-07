@@ -1,0 +1,32 @@
+.fundo{
+    background-image: url("../Imagens/grand-theft-auto-san-andreas-gg.jpg");
+    background-size: cover;
+}
+
+.principal{
+    color: rgb(255, 255, 255);
+    font-style: italic;
+    font-size: 70px;
+     -webkit-text-stroke-width: 2px;
+    -webkit-text-stroke-color: rgb(0, 0, 0);
+}
+
+
+.texto{
+    color: rgb(0, 0, 0);
+    font-style: oblique;
+    font-size: 30px;
+}
+
+.obs{
+    color: rgb(5, 173, 33);
+    font-style: oblique;
+    font-size: 38px;
+}
+
+.nome{
+    color: rgb(255, 255, 255);
+    font-style: italic;
+    font-size: 45px;
+}
+

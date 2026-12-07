@@ -28,7 +28,9 @@ Para uma instalação nova, crie o banco configurado em `DB_NAME` e importe `app
 
 O dump também contém os dados presentes na exportação. Confira se deseja copiá-los para a nova máquina antes de importá-lo. Não importe esse arquivo sobre um banco em uso: ele é destinado à criação de uma instalação nova.
 
-Para atualizar uma instalação existente, execute `app/main/docs/migrations/2026-11-11-validacao-atrasos.sql` e `app/main/docs/migrations/2026-11-12-atrasos-sem-acompanhante.sql` no banco configurado em `DB_NAME`. A primeira migração idempotente cria as colunas de justificativa e validação necessárias para habilitar a análise de atrasos. A segunda permite valores nulos para os tipos de responsável e acompanhante, que não são exigidos ao registrar um atraso. Ambas podem ser executadas novamente.
+Para atualizar uma instalação existente, execute `app/main/docs/migrations/2026-11-11-validacao-atrasos.sql`, `app/main/docs/migrations/2026-11-12-atrasos-sem-acompanhante.sql` e `app/main/docs/migrations/2026-12-07-presenca-automatica-estagio.sql` no banco configurado em `DB_NAME`. A primeira migração idempotente cria as colunas de justificativa e validação necessárias para habilitar a análise de atrasos. A segunda permite valores nulos para os tipos de responsável e acompanhante, que não são exigidos ao registrar um atraso. A terceira habilita o tipo de restrição e cria a regra de presença automática, inicialmente sem atribuição a nenhuma turma. As migrações podem ser executadas novamente.
+
+Na área **Restrições**, a regra **Estágio integral - 3º ano** começa desativada. Para ativá-la, marque-a nas atribuições das turmas do 3º ano (ou escolha outro ano, turma ou todas as turmas) e salve; para desativá-la, desmarque-a e salve. Enquanto atribuída, os alunos deixam de aparecer como ausentes na apuração de estágio, sem que seja criado um registro de entrada ou de uso de crachá.
 
 ## Manual de instruções da recepção
 

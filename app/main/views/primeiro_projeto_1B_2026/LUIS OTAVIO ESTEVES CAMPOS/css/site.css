@@ -1,0 +1,43 @@
+.texto{
+font-size: 65px;
+font-style: italic;
+color: black;
+}
+
+.titulo{
+font-size: 65px;
+font-style: italic;
+color: black (44, 11, 210);
+}
+
+.paragrafo{                                               
+font-size: 30px;
+font-style: italic;
+color: black;
+}
+
+.p {
+font-size: 30px;
+font-style: italic;
+color: black;
+}
+
+
+.titolo{
+font-size: 75px;
+font-style: italic;
+color: #6d6df0violet (44, 11, 210);
+}
+
+
+.botao {
+    background-color: #333;
+    color: white;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.botao:hover {
+    background-color: #8f7e7ec7;
+}

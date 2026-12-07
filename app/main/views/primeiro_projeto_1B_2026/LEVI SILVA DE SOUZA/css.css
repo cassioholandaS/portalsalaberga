@@ -1,0 +1,63 @@
+.titulo{
+    font-size: 35px;
+    font-style: oblique;
+    
+}
+
+/* Remove as margens brancas padrão da página */
+** {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.topo-g1 {
+    background-color: #C4170C;
+    color: #FFFFFF;
+    height: 75px;
+    display: flex;
+    justify-content: center; /* Centraliza o título na horizontal */
+    align-items: center;     /* Centraliza o título na vertical */
+    width: 100%;
+}
+
+.logo {
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+.noticia {
+    display: flex;
+    gap: 20px;
+    margin: 20px;
+}
+
+.noticia h2 {
+    color: #C4170C;
+}
+.buttan{
+display: flex;
+justify-content: flex-start;
+}
+
+.H1{
+color: #C4170C;
+}
+
+.button{
+display: inline-block;
+background: color #222; ;
+color: #000000;
+padding:12px 25px ;
+margin: 5px;
+border-radius:10px ;
+text-decoration: none;
+}
+
+
+.balao { position: relative; display: inline-block; }
+.balao summary { cursor: pointer; list-style: none; background: #007bff; color: #42329c; padding: 16px 
+}
+
+

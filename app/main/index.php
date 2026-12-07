@@ -125,6 +125,19 @@
         }
         
 
+        body.monochrome-theme {
+            background: linear-gradient(135deg, #f2f2f2 0%, #e5e5e5 100%);
+        }
+
+        body.monochrome-theme > :not(#accessibilityWidget) {
+            filter: grayscale(100%);
+        }
+
+        #accessibilityWidget {
+            z-index: 10000;
+        }
+        
+
         /* Animações Studio Ghibli */
         @keyframes float {
 
@@ -332,12 +345,6 @@
             font-family: 'Comfortaa', cursive;
         }
 
-        .nav-link:focus,
-        .nav-link:focus-visible {
-            outline: none;
-            box-shadow: none;
-        }
-
         .nav-link::after {
             content: '';
             position: absolute;
@@ -360,6 +367,11 @@
         .nav-link:hover::after,
         .nav-link.active::after {
             width: 80%;
+        }
+
+        .nav-link:focus:not(:focus-visible) {
+            outline: none;
+            outline-offset: 0;
         }
 
         /* Cards estilo Ghibli */
@@ -663,6 +675,10 @@
         .ghibli-mobile-menu {
             background: linear-gradient(135deg, rgba(248, 248, 248, 0.98) 0%, rgba(164, 195, 162, 0.98) 100%);
             backdrop-filter: blur(15px);
+            max-height: calc(100vh - 72px);
+            max-height: calc(100dvh - 72px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         /* Efeitos especiais */
@@ -714,6 +730,15 @@
         *:focus {
             outline: 2px solid #F4A261;
             outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        #closeProjectsModal:focus,
+        #closeProjectsModal:focus-visible,
+        #closeProjectsModal:active {
+            outline: none;
+            outline-offset: 0;
+            box-shadow: none;
             border-radius: 4px;
         }
 
@@ -804,23 +829,81 @@
             justify-content: space-between;
         }
 
-        .card-enhanced.event-card {
-            min-width: 0;
-            padding: 24px;
+        .events-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px;
+            align-items: stretch;
         }
 
-        .event-card .btn-primary {
+        .events-grid > .card-enhanced {
+            min-width: 0;
+            padding: 18px;
+        }
+
+        .events-grid .card-enhanced h3 {
+            font-size: 1.125rem;
+            line-height: 1.35;
+        }
+
+        .events-grid .card-enhanced .flex.items-center > div:first-child {
+            width: 3.5rem;
+            height: 3.5rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .events-grid .card-enhanced .flex.items-center > div:first-child i {
+            font-size: 1.25rem;
+        }
+
+        .events-grid .card-enhanced .btn-primary {
             width: 100%;
             justify-content: center;
+        }
+
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .events-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+
+            .events-grid > .card-enhanced {
+                grid-column: span 2;
+            }
+
+            .events-grid > .card-enhanced:nth-child(4) {
+                grid-column: 2 / span 2;
+            }
+
+            .events-grid > .card-enhanced:nth-child(5) {
+                grid-column: 4 / span 2;
+            }
+        }
+
+        @media (min-width: 1280px) {
+            .events-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+
+            .events-grid > .card-enhanced {
+                grid-column: auto;
+            }
         }
 
         .projects-modal {
             width: min(90vw, 560px);
             max-width: none;
             border: 0;
+            outline: none;
             border-radius: 20px;
             padding: 0;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .projects-modal:focus,
+        .projects-modal:focus-visible {
+            outline: none;
+            outline-offset: 0;
         }
 
         .projects-modal::backdrop {
@@ -830,11 +913,20 @@
 
         .projects-modal.developers-modal {
             width: min(96vw, 1180px);
+            max-height: 90vh;
         }
 
         .projects-modal.developers-modal .modal-content {
-            max-height: min(86vh, 820px);
+            max-height: calc(90vh - 32px);
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+        }
+
+        .projects-modal.developers-modal .modal-header {
+            background: #ffffff;
+            padding-top: 4px;
+            padding-bottom: 12px;
         }
 
         .developers-grid {
@@ -850,6 +942,31 @@
             background: linear-gradient(145deg, rgba(247, 243, 233, 0.92), rgba(255, 255, 255, 0.96));
             padding: 18px 20px;
             box-shadow: 0 8px 20px rgba(127, 176, 105, 0.08);
+        }
+
+        .developer-project-card.has-project {
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .developer-project-card.has-project:hover {
+            transform: translateY(-3px);
+            border-color: rgba(127, 176, 105, 0.65);
+            box-shadow: 0 12px 24px rgba(127, 176, 105, 0.16);
+        }
+
+        .developer-project-link {
+            display: block;
+            height: 100%;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .developer-project-link:focus,
+        .developer-project-link:focus-visible,
+        .developer-project-link:active {
+            outline: none;
+            box-shadow: none;
         }
 
         .developer-project-card h3 {
@@ -1040,8 +1157,6 @@
         mobileMenuOpen: false, 
         isScrolled: false,
         activeSection: 'home',
-        accessibilityOpen: false,
-        fontSize: 'normal',
         
         init() {
             window.addEventListener('scroll', () => {
@@ -1070,23 +1185,6 @@
                     document.body.style.overflow = '';
                 }
             });
-        },
-        
-        increaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'large';
-            else if (this.fontSize === 'small') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        decreaseFontSize() {
-            if (this.fontSize === 'normal') this.fontSize = 'small';
-            else if (this.fontSize === 'large') this.fontSize = 'normal';
-            document.documentElement.style.fontSize = this.fontSize === 'small' ? '14px' : this.fontSize === 'normal' ? '16px' : '18px';
-        },
-        
-        resetFontSize() {
-            this.fontSize = 'normal';
-            document.documentElement.style.fontSize = '16px';
         }
     }"
         class="ghibli-header sticky top-0 z-50 w-full transition-all duration-300"
@@ -1158,7 +1256,15 @@
                             </a>
                             <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php" 
                                class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
-                                <i class="fas fa-school mr-3"></i> Seleção EEEP's
+                                <i class="fa-solid fa-building mr-3"></i> Crede 01
+                            </a>
+                            <a href="https://crede9.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i> Crede 09
+                            </a>
+                            <a href="https://crede13.salaberga.com/app/subsystems/gerenciador_escolas/index.php" 
+                               class="block px-4 py-3 text-ghibli-forest hover:text-ghibli-coral hover:bg-white/20 transition duration-300 rounded-lg mx-2 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i> Crede 13
                             </a>
                             
                         </div>
@@ -1254,6 +1360,18 @@
                             <a href="../main/views/autenticacao/login_sesmated.php" 
                                class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
                                 <i class="fas fa-user-plus mr-3"></i>Login sesmated
+                            </a>
+                            <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 01
+                            </a>
+                            <a href="https://crede9.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 09
+                            </a>
+                            <a href="https://crede13.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 13
                             </a>
                         </div>
                     </div>
@@ -1430,16 +1548,16 @@
                     <p class="text-xl text-gray-600 max-w-3xl mx-auto">Fique por dentro das oportunidades e eventos da nossa escola</p>
                 </div>
                 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 items-stretch">
+                <div class="events-grid">
 
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Formulário de Seleção Área Dev</h3>
                                 <p class="text-gray-600 font-medium">Junho, 2026</p>
                             </div>
                         </div>
@@ -1453,31 +1571,31 @@
                     
                     
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Sistema de seleção</h3>
-                                <p class="text-gray-600 font-medium">Previsão: Dezembro, 2026</p>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Avaliação de Desempenho EPT</h3>
+                                <p class="text-gray-600 font-medium">Previsão: Novembro de 2026</p>
                             </div>
                         </div>
-                        <p class="text-gray-700 mb-6 leading-relaxed">Sistema de seleção da EEEP Salaberga Torquato Gomes de Matos pra futuros alunos!</p>
-                        <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php" target="_blank" class="btn-primary">
+                        <p class="text-gray-700 mb-6 leading-relaxed">Avaliação técnica para o curso de Meio Ambiente em 2026</p>
+                        <a href="https://avaliacaoemonitoramentoept.caeddigital.net/" target="_blank" class="btn-primary">
                             <i class="fas fa-external-link-alt mr-2"></i> Acesse aqui
                         </a>
                     </div>
 
 
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green">Ficha de Cadastro de Concedentes</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1490,13 +1608,13 @@
                     
                     
                     
-                    <div class="card-enhanced event-card hover-scale">
+                    <div class="card-enhanced p-8 hover-scale">
                         <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-secondary rounded-full flex items-center justify-center mr-6">
                                 <i class="fas fa-cloud text-2xl text-white"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
+                                <h3 class="font-bold text-2xl mb-2 text-ceara-green"> Cadastro de Vagas</h3>
                                 <p class="text-gray-600 font-medium">20 de dezembro, 2025</p>
                             </div>
                         </div>
@@ -1505,22 +1623,6 @@
                             <i class="fas fa-external-link-alt mr-2"></i> Acesse aqui
                         </a>
                     </div>     
-
-                    <div class="card-enhanced event-card hover-scale">
-                        <div class="flex items-center mb-6">
-                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                                <i class="fas fa-code text-2xl text-white"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Meus Primeiros Projetos</h3>
-                                <p class="text-gray-600 font-medium">01 de dezembro, 2026</p>
-                            </div>
-                        </div>
-                        <p class="text-gray-700 mb-6 leading-relaxed">Conheça os primeiros projetos desenvolvidos e acompanhe o início da minha jornada na área de tecnologia.</p>
-                        <button type="button" id="openProjectsModal" class="btn-primary w-full justify-center">
-                            <i class="fas fa-folder-open mr-2"></i> Ver projetos
-                        </button>
-                    </div>
                     
 <!--                      
                     
@@ -1621,13 +1723,28 @@
                     
                     
 
+                    <div id="primeiros-projetos" class="card-enhanced event-card hover-scale">
+                        <div class="flex items-center mb-6">
+                            <div class="w-14 h-14 bg-gradient-secondary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fas fa-code text-2xl text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2 text-ceara-green">Meus Primeiros Projetos</h3>
+                                <p class="text-gray-600 font-medium">01 de dezembro, 2026</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-6 leading-relaxed">Conheça os primeiros projetos desenvolvidos e acompanhe o início da minha jornada na área de tecnologia.</p>
+                        <button type="button" id="openProjectsModal" class="btn-primary w-full justify-center">
+                            <i class="fas fa-folder-open mr-2"></i> Ver projetos
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
         <dialog id="projectsModal" class="projects-modal developers-modal" aria-labelledby="projectsModalTitle">
             <div class="p-8 modal-content">
-                <div class="flex items-start justify-between gap-4 mb-5">
+                <div class="modal-header flex items-start justify-between gap-4 mb-5">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 bg-gradient-secondary rounded-full flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-code text-xl text-white"></i>
@@ -1642,13 +1759,10 @@
                     </button>
                 </div>
                 <div id="developersProjectsGrid" class="developers-grid mb-6" aria-live="polite"></div>
-                <button type="button" id="dismissProjectsModal" class="btn-primary w-full justify-center">
-                    Fechar
-                </button>
             </div>
         </dialog>
 
-        <!-- Seção Galeria -->
+<!-- Seção Galeria -->
         <section id="galeria" class="ghibli-section bg-ghibli-cream">
             <div class="container mx-auto px-4">
                 <div class="text-center mb-16">
@@ -1940,7 +2054,275 @@
     </footer>
 
     <!-- Botão Fixo de Acessibilidade -->
-    <div class="fixed bottom-6 right-6 z-50" x-data="{ accessibilityOpen: false }">
+    <div id="accessibilityWidget" class="fixed bottom-6 right-6 z-50" x-data="{
+        accessibilityOpen: false,
+        fontSize: 16,
+        isGuiding: false,
+        init() {
+            const savedSize = Number(localStorage.getItem('salabergaFontSize'));
+            if (savedSize) this.fontSize = Math.min(24, Math.max(12, savedSize));
+            this.applyFontSize();
+            this.applyTheme(localStorage.getItem('salabergaContrastTheme') || 'original');
+            this.currentGuidedElement = null;
+            this.guideIndicator = document.createElement('div');
+            this.guideIndicator.className = 'voice-guide-indicator';
+            this.guideIndicator.setAttribute('aria-hidden', 'true');
+            this.guideIndicator.innerHTML = '<span class=\'voice-guide-pointer\'><svg viewBox=\'0 0 32 40\' aria-hidden=\'true\'><path d=\'M5 3.5a1 1 0 0 1 1.55-.84l17 12.1a1 1 0 0 1-.58 1.82h-7.9l5.06 9.02a1.8 1.8 0 0 1-.66 2.46l-2 1.15a1.8 1.8 0 0 1-2.46-.66l-5.06-9.02-3.68 7.24a1 1 0 0 1-1.89-.45V4.4a1 1 0 0 1 .62-.9z\'/><path d=\'M26 3l.8 2.2L29 6l-2.2.8L26 9l-.8-2.2L23 6l2.2-.8z\' fill=\'#fff\'/></svg></span><span class=\'voice-guide-copy\'><span class=\'voice-guide-caption\'>EXPLICANDO</span><span class=\'voice-guide-text\'></span></span>';
+            this.guideIndicatorText = this.guideIndicator.querySelector('.voice-guide-text');
+            this.guideIndicatorCopy = this.guideIndicator.querySelector('.voice-guide-copy');
+            this.lastPointerPosition = null;
+            this.isPointerOverWidget = false;
+            document.body.appendChild(this.guideIndicator);
+            const highlightStyle = document.createElement('style');
+            highlightStyle.textContent = 'body.voice-guide-active,body.voice-guide-active *{cursor:none!important}body.voice-guide-active #accessibilityWidget,body.voice-guide-active #accessibilityWidget *{cursor:auto!important}.voice-guide-highlight{outline:3px solid #f4a261!important;outline-offset:3px!important}.projects-modal .voice-guide-highlight{outline:none!important;outline-offset:0!important}.voice-guide-indicator{display:none;position:fixed;z-index:2147483647;width:42px;height:48px;pointer-events:none}.voice-guide-pointer{position:absolute;left:0;top:0;display:flex;width:42px;height:48px;align-items:flex-start;justify-content:flex-start;color:#f07845;filter:drop-shadow(0 2px 3px rgba(34,54,22,.55))}.voice-guide-pointer svg{width:40px;height:46px;fill:currentColor;stroke:#fff;stroke-width:1.25;stroke-linejoin:round}.voice-guide-copy{position:absolute;display:none;min-width:0;width:max-content;max-width:min(268px,calc(100vw - 24px));flex-direction:column;gap:3px;padding:9px 12px;border:1px solid rgba(255,255,255,.65);border-radius:14px;background:linear-gradient(135deg,#244311,#4f842c);color:#fff;font:600 13px/1.45 Arial,sans-serif;box-shadow:0 8px 22px rgba(25,50,12,.32)}.voice-guide-caption{color:#fbd8b5;font-size:9px;font-weight:800;letter-spacing:.12em}.voice-guide-text{overflow-wrap:anywhere}';
+            document.head.appendChild(highlightStyle);
+            document.querySelectorAll('dialog').forEach((dialog) => {
+                dialog.addEventListener('close', () => this.syncGuideIndicatorLayer());
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!this.isGuiding || event.target.closest('#accessibilityWidget')) return;
+                const description = this.describeClickedElement(event.target);
+                if (!description) return;
+
+                const link = event.target.closest('a[href]');
+                const isPlainNavigation = link
+                    && (!link.target || link.target === '_self')
+                    && event.button === 0
+                    && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+                if (isPlainNavigation) return;
+
+                this.speak(description);
+            });
+            document.addEventListener('pointerover', (event) => {
+                if (!this.isGuiding) return;
+                this.syncGuideIndicatorLayer();
+                if (event.target.closest('#accessibilityWidget')) {
+                    this.isPointerOverWidget = true;
+                    this.guideIndicator.style.display = 'none';
+                    this.guideIndicatorCopy.style.display = 'none';
+                    if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                    this.currentGuidedElement = null;
+                    return;
+                }
+                this.isPointerOverWidget = false;
+                const element = this.getGuideElement(event.target);
+                if (element) {
+                    this.guideElement(element);
+                } else {
+                    if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                    this.currentGuidedElement = null;
+                    this.guideIndicatorCopy.style.display = 'none';
+                    this.guideIndicator.style.display = 'block';
+                }
+            });
+            document.addEventListener('pointermove', (event) => {
+                this.lastPointerPosition = { x: event.clientX, y: event.clientY };
+                this.isPointerOverWidget = Boolean(event.target.closest('#accessibilityWidget'));
+                if (!this.isGuiding || !this.guideIndicator) return;
+                this.syncGuideIndicatorLayer();
+                if (this.isPointerOverWidget) {
+                    this.guideIndicator.style.display = 'none';
+                    return;
+                }
+                if (this.guideIndicator.style.display === 'none') this.guideIndicator.style.display = 'block';
+                this.positionGuideIndicator(event.clientX, event.clientY);
+            });
+            document.addEventListener('focusin', (event) => {
+                if (!this.isGuiding || event.target.closest('#accessibilityWidget')) return;
+                this.syncGuideIndicatorLayer();
+                this.isPointerOverWidget = false;
+                const element = this.getGuideElement(event.target);
+                if (element) {
+                    this.guideElement(element);
+                    const bounds = element.getBoundingClientRect();
+                    this.positionGuideIndicator(bounds.left, bounds.top);
+                }
+            });
+        },
+        changeFontSize(amount) {
+            this.fontSize = Math.min(24, Math.max(12, this.fontSize + amount));
+            this.applyFontSize();
+        },
+        resetFontSize() {
+            this.fontSize = 16;
+            this.applyFontSize();
+        },
+        applyFontSize() {
+            document.documentElement.style.fontSize = this.fontSize + 'px';
+            localStorage.setItem('salabergaFontSize', this.fontSize);
+        },
+        toggleScreenReader() {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                alert('Seu navegador não oferece suporte à leitura de voz.');
+                return;
+            }
+            if (this.isGuiding) {
+                window.speechSynthesis.cancel();
+                this.isGuiding = false;
+                document.body.classList.remove('voice-guide-active');
+                if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+                this.currentGuidedElement = null;
+                this.guideIndicator.style.display = 'none';
+                this.guideIndicatorCopy.style.display = 'none';
+                return;
+            }
+            this.isGuiding = true;
+            document.body.classList.add('voice-guide-active');
+            this.guideIndicatorCopy.style.display = 'none';
+            this.guideIndicator.style.display = this.isPointerOverWidget ? 'none' : 'block';
+            if (this.lastPointerPosition && !this.isPointerOverWidget) {
+                this.positionGuideIndicator(this.lastPointerPosition.x, this.lastPointerPosition.y);
+            }
+            this.speak('Orientação por voz ativada. Passe o cursor sobre qualquer item para destacá-lo e ouvir o que ele é e para que serve. A etiqueta ao lado da seta mostra um resumo. Os links serão abertos depois da descrição. Também é possível navegar pelos itens usando o teclado.');
+        },
+        speak(text, onEnd = null) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.onend = () => { if (onEnd) onEnd(); };
+            utterance.onerror = () => { if (onEnd) onEnd(); };
+            window.speechSynthesis.speak(utterance);
+        },
+        getGuideElement(target) {
+            return target.closest('a, button, input, select, textarea, [role=button], [role=link]')
+                || target.closest('h1, h2, h3, h4, h5, h6, img, label, p, li');
+        },
+        syncGuideIndicatorLayer() {
+            const openDialog = document.querySelector('dialog[open]');
+            const destination = openDialog || document.body;
+            if (this.guideIndicator.parentElement !== destination) {
+                destination.appendChild(this.guideIndicator);
+            }
+        },
+        positionGuideIndicator(x, y) {
+            const pointerLeft = x - 5;
+            const pointerTop = y - 3;
+            const labelWidth = this.guideIndicatorCopy.offsetWidth;
+            const labelHeight = this.guideIndicatorCopy.offsetHeight;
+            const gap = 8;
+            const fitsRight = x + 42 + gap + labelWidth <= window.innerWidth - gap;
+            const fitsLeft = x - gap - labelWidth >= gap;
+            let labelLeft;
+            let labelTop;
+
+            if (fitsRight) {
+                labelLeft = x + 42 + gap;
+            } else if (fitsLeft) {
+                labelLeft = x - gap - labelWidth;
+            } else {
+                labelLeft = Math.max(gap, Math.min(x + gap, window.innerWidth - labelWidth - gap));
+            }
+
+            if (fitsRight || fitsLeft) {
+                labelTop = Math.max(gap, Math.min(y, window.innerHeight - labelHeight - gap));
+            } else {
+                const fitsBelow = y + 48 + gap + labelHeight <= window.innerHeight - gap;
+                labelTop = fitsBelow
+                    ? y + 48 + gap
+                    : Math.max(gap, y - gap - labelHeight);
+            }
+
+            this.guideIndicator.style.left = pointerLeft + 'px';
+            this.guideIndicator.style.top = pointerTop + 'px';
+            this.guideIndicatorCopy.style.left = (labelLeft - pointerLeft) + 'px';
+            this.guideIndicatorCopy.style.top = (labelTop - pointerTop) + 'px';
+        },
+        guideElement(element) {
+            if (this.currentGuidedElement === element) return;
+            if (this.currentGuidedElement) this.currentGuidedElement.classList.remove('voice-guide-highlight');
+
+            const description = this.describeClickedElement(element);
+            if (!description) return;
+
+            this.currentGuidedElement = element;
+            element.classList.add('voice-guide-highlight');
+            this.guideIndicatorText.textContent = description.slice(0, 140);
+            this.guideIndicator.style.display = 'flex';
+            this.guideIndicatorCopy.style.display = 'flex';
+            if (this.lastPointerPosition) {
+                this.positionGuideIndicator(this.lastPointerPosition.x, this.lastPointerPosition.y);
+            }
+            this.speak(description);
+        },
+        describeClickedElement(target) {
+            const element = this.getGuideElement(target);
+            if (!element) return '';
+
+            const tag = element.tagName.toLowerCase();
+            let label = element.getAttribute('aria-label')
+                || element.getAttribute('title')
+                || (tag === 'img' ? element.getAttribute('alt') : '')
+                || element.innerText
+                || element.textContent
+                || '';
+            if (['input', 'select', 'textarea'].includes(tag) && !label && element.labels && element.labels.length) {
+                label = Array.from(element.labels).map((item) => item.innerText).join(' ');
+            }
+            if (['input', 'select', 'textarea'].includes(tag) && !label) {
+                label = element.getAttribute('placeholder') || 'sem rótulo';
+            }
+            const text = label.replace(/\s+/g, ' ').trim().slice(0, 220);
+            if (!text) return '';
+
+            if (tag === 'a' || element.getAttribute('role') === 'link') {
+                const destination = new URL(element.href, window.location.href);
+                if (destination.origin === window.location.origin
+                    && destination.pathname === window.location.pathname
+                    && destination.hash) {
+                    const targetSection = document.getElementById(destination.hash.slice(1));
+                    const sectionTitle = targetSection && (targetSection.querySelector('h1, h2, h3') || targetSection).innerText;
+                    return 'Link de navegação: ' + text + (sectionTitle ? '. Leva para a seção ' + sectionTitle.trim() + '.' : '. Leva para outra seção desta página.');
+                }
+                return 'Link: ' + text + '. Abre ' + (destination.origin === window.location.origin ? 'uma página deste portal.' : 'o site ' + destination.hostname + '.');
+            }
+            if (tag === 'button' || element.getAttribute('role') === 'button') {
+                const actionName = text.toLowerCase();
+                if (element.hasAttribute('aria-expanded')) {
+                    return 'Botão de ' + (element.getAttribute('aria-expanded') === 'true' ? 'recolher' : 'abrir') + ' opções: ' + text + '.';
+                }
+                if (actionName.includes('aumentar tamanho')) return 'Botão para aumentar o tamanho das letras da página.';
+                if (actionName.includes('diminuir tamanho')) return 'Botão para diminuir o tamanho das letras da página.';
+                if (actionName.includes('tamanho padrão')) return 'Botão para restaurar o tamanho padrão das letras.';
+                if (actionName.includes('leitor de tela') || actionName.includes('orientação por voz')) return 'Botão para ativar ou desativar a explicação falada dos itens da página.';
+                if (actionName.includes('ver projetos')) return 'Botão para abrir a lista de projetos dos estudantes.';
+                if (actionName.includes('fechar')) return 'Botão para fechar esta janela.';
+                if (actionName.includes('monocromático')) return 'Botão para exibir a página em tons de cinza.';
+                if (actionName.includes('original')) return 'Botão para restaurar as cores originais da página.';
+                if (element.type === 'submit') return 'Botão para enviar o formulário: ' + text + '.';
+                return 'Botão de ação: ' + text + '.';
+            }
+            if (['input', 'select', 'textarea'].includes(tag)) {
+                const controlType = tag === 'select'
+                    ? 'lista de opções'
+                    : tag === 'textarea'
+                        ? 'campo de texto'
+                        : element.type === 'checkbox'
+                            ? 'caixa de seleção'
+                            : element.type === 'radio'
+                                ? 'opção'
+                                : 'campo de texto';
+                return 'Campo de formulário, ' + controlType + ': ' + text + '.';
+            }
+            if (/^h[1-6]$/.test(tag)) {
+                return 'Título principal, nível ' + tag.substring(1) + ': ' + text + '. Ele apresenta o assunto desta parte da página.';
+            }
+            if (tag === 'img') {
+                return 'Imagem: ' + text + '. Descrição visual fornecida pelo site.';
+            }
+            if (tag === 'label') {
+                return 'Campo do formulário: ' + text + '.';
+            }
+            if (tag === 'li') {
+                return 'Item da lista: ' + text + '.';
+            }
+            return 'Texto: ' + text + '.';
+        },
+        applyTheme(theme) {
+            document.body.classList.toggle('monochrome-theme', theme === 'monochrome');
+            localStorage.setItem('salabergaContrastTheme', theme);
+        }
+    }">
         <!-- O botão circular -->
         <button @click="accessibilityOpen = !accessibilityOpen"
                 class="w-14 h-14 bg-ghibli-green rounded-full shadow-lg flex items-center justify-center text-white hover:bg-ghibli-sage transition-colors duration-300 magical-glow"
@@ -1962,33 +2344,25 @@
             <div class="px-4 py-2 border-b border-ghibli-sage/20">
                 <span class="block text-sm font-semibold mb-2 text-ghibli-forest">Tamanho do Texto</span>
                 <div class="flex gap-2">
-                    <button @click="decreaseFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Diminuir tamanho do texto">
+                    <button @click="changeFontSize(-2)" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Diminuir tamanho do texto">
                         <i class="fas fa-a text-sm"></i><b class="text-xs">-</b>
                     </button>
                     <button @click="resetFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Tamanho padrão do texto">
                         <i class="fas fa-a"></i>
                     </button>
-                    <button @click="increaseFontSize()" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Aumentar tamanho do texto">
+                    <button @click="changeFontSize(2)" class="p-2 hover:bg-ghibli-sage/10 rounded-lg transition-colors duration-200" aria-label="Aumentar tamanho do texto">
                         <i class="fas fa-a text-lg"></i><b class="text-xs">+</b>
                     </button>
                 </div>
             </div>
 
-            <button class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
+            <button @click="toggleScreenReader()" :aria-pressed="isGuiding" :aria-label="isGuiding ? 'Desativar orientação por voz' : 'Ativar orientação por voz'" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center gap-2 text-ghibli-forest transition-colors duration-200">
                 <i class="fas fa-ear-listen"></i>
-                <span>Leitor de Tela</span>
+                <span x-text="isGuiding ? 'Orientação por voz ativada' : 'Orientação por voz'"></span>
             </button>
 
-            <button class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200">
-                <div class="flex items-center gap-2">
-                    <i class="fas fa-circle-half-stroke"></i>
-                    <span>Temas de Contraste</span>
-                </div>
-                <i class="fas fa-chevron-right text-xs"></i>
-            </button>
-             <!-- Opções de tema de contraste adicionadas aqui -->
              <div x-data="{ contrastThemeOpen: false }" class="relative">
-                <button @click="contrastThemeOpen = !contrastThemeOpen" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200" aria-expanded="contrastThemeOpen">
+                <button @click="contrastThemeOpen = !contrastThemeOpen" class="w-full px-4 py-2 text-left hover:bg-ghibli-sage/10 flex items-center justify-between text-ghibli-forest transition-colors duration-200" :aria-expanded="contrastThemeOpen">
                     <div class="flex items-center gap-2">
                         <i class="fas fa-circle-half-stroke"></i>
                         <span>Temas de Contraste</span>
@@ -2318,34 +2692,6 @@
             });
         });
 
-        // Aplicar temas de acessibilidade
-        function applyTheme(theme) {
-            const html = document.documentElement;
-
-            html.classList.remove('theme-monochrome');
-
-            switch (theme) {
-                case 'monochrome':
-                    html.classList.add('theme-monochrome');
-                    document.body.style.filter = 'grayscale(100%)';
-                    break;
-                case 'original':
-                default:
-                    document.body.style.filter = 'none';
-                    break;
-            }
-        }
-
-        // Inicializar botões de tema
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('[data-theme]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const theme = this.getAttribute('data-theme');
-                    applyTheme(theme);
-                });
-            });
-        });
-
         // Animação de loading
         window.addEventListener('load', () => {
             document.body.classList.add('loaded');
@@ -2401,10 +2747,51 @@
     <script src="https://unpkg.com/swiper@8/swiper-bundle.min.js"></script>
 
     <script>
+        // Inicialização do Swiper para parceiros
+        const parceirosSwiper = new Swiper('.parceiros-swiper', {
+            slidesPerView: 2,
+            spaceBetween: 50,
+            loop: true,
+            autoplay: {
+                delay: 3000,
+                disableOnInteraction: false,
+            },
+            breakpoints: {
+                640: {
+                    slidesPerView: 3,
+                    spaceBetween: 50,
+                },
+                768: {
+                    slidesPerView: 4,
+                    spaceBetween: 50,
+                },
+                1024: {
+                    slidesPerView: 5,
+                    spaceBetween: 50,
+                },
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            effect: 'coverflow',
+            coverflowEffect: {
+                rotate: 0,
+                stretch: 0,
+                depth: 100,
+                modifier: 1,
+                slideShadows: false,
+            },
+        });
+    </script>
+    <script>
         const projectsModal = document.getElementById('projectsModal');
         const openProjectsModalButton = document.getElementById('openProjectsModal');
         const closeProjectsModalButton = document.getElementById('closeProjectsModal');
-        const dismissProjectsModalButton = document.getElementById('dismissProjectsModal');
         const developersProjectsGrid = document.getElementById('developersProjectsGrid');
 
         const newDevelopers = [
@@ -2450,68 +2837,178 @@
             'YASMIM ANDRADE MEDEIROS'
         ];
 
-        developersProjectsGrid.innerHTML = newDevelopers.map((name) => `
-            <article class="developer-project-card">
-                <h3 class="font-bold text-ceara-green">Projeto em breve</h3>
+        const studentProjects = {
+            'DAVID RODRIGUES DA SILVA': {
+                title: 'Curiosidades da saga GTA',
+                url: './views/primeiro_projeto_1B_2026/DAVID RODRIGUES DA SILVA/HTML (CLIQUE AQUI)/David Rodrigues da Silva.html'
+            },
+            'DIMITRI BARBOZA FERREIRA': {
+                title: 'Sapatos',
+                url: './views/primeiro_projeto_1B_2026/DIMITRI BARBOZA FERREIRA/id2.html'
+            },
+            'FRANCISCO GEAN HONORIO BRAGA': {
+                title: 'Vida leve',
+                url: './views/primeiro_projeto_1B_2026/FRANCISCO GEAN HONÓRIO BRAGA/index.html'
+            },
+            'GUSTAVO OLIVEIRA DA COSTA': {
+                title: 'Frutiger Aero',
+                url: './views/primeiro_projeto_1B_2026/Frutiger Aero (Gustavo O.)/Páginas/1. Pagina Inicial.html'
+            },
+            'ANTONIO GILBERSON FERREIRA DO CARMO': {
+                title: 'Projeto Gilberson',
+                url: './views/primeiro_projeto_1B_2026/gilberson 1°Bi/index.html.inicial/páginas/index..html'
+            },
+            'HOMERO SOUSA DE ABREU': {
+                title: 'Projeto 152',
+                url: './views/primeiro_projeto_1B_2026/HOMERO SOUSA DE ABREU/152/index.html'
+            },
+            'INGRIDY MARIA DE OLIVEIRA CAVALCANTE': {
+                title: 'My little animals',
+                url: './views/primeiro_projeto_1B_2026/INGRIDY MARIA DE OLIVEIRA CAVALCANTE/Pudim.html'
+            },
+            'JOSE CLAUDIO XAVIER MARTINS': {
+                title: 'Mundo dos Carros',
+                url: './views/primeiro_projeto_1B_2026/JOSE CLAUDIO XAVIER MARTINS/jose claudio xavier martins/index.html'
+            },
+            'FRANCISCO KAUA GOMES DE FREITAS': {
+                title: 'Jogos',
+                url: './views/primeiro_projeto_1B_2026/Kauã 1B site/Kauã 1B site/1 site/index/index.html'
+            },
+            'KAYO LEONARDO DA SILVA MOURA': {
+                title: 'BCB',
+                url: './views/primeiro_projeto_1B_2026/KAYO LEONARDO DA SILVA MOURA/página-inicial.html'
+            },
+            'LEVI SILVA DE SOUZA': {
+                title: 'Projeto',
+                url: './views/primeiro_projeto_1B_2026/LEVI SILVA DE SOUZA/pagina/index.html'
+            },
+            'LUCAS GABRIEL ARAUJO SANTOS': {
+                title: 'A Origem do Futebol',
+                url: './views/primeiro_projeto_1B_2026/LUCAS GABRIEL ARAUJO SANTOS/index.html'
+            },
+            'LUIS HENRIQUE LIMA JUCA': {
+                title: 'Neymar',
+                url: './views/primeiro_projeto_1B_2026/LUIS HENRIQUE LIMA JUCA/index.html'
+            },
+            'LUIS OTAVIO ESTEVES CAMPOS': {
+                title: 'Projeto do Luis Otavio',
+                url: './views/primeiro_projeto_1B_2026/LUIS OTAVIO ESTEVES CAMPOS/index.html/site.html'
+            },
+            'LUIZ FERREIRA DE FRANCA NETO': {
+                title: 'Trabalho feito por Luiz Neto',
+                url: './views/primeiro_projeto_1B_2026/LUIZ FERREIRA DE FRANCA NETO/index.html'
+            },
+            'LUIZ GUSTAVO LOPES DE ARAUJO': {
+                title: 'Lista de jogos',
+                url: './views/primeiro_projeto_1B_2026/LUIZ GUSTAVO LOPES DE ARAUJO/index.html'
+            },
+            'MARCIO VICTOR LEMOS RODRIGUES': {
+                title: 'O mundo da inteligencia artificial',
+                url: './views/primeiro_projeto_1B_2026/MARCIO VICTOR LEMOS RODRIGUES/index marcio.html'
+            },
+            'MARIA CLARA DE SOUSA FREITAS': {
+                title: 'Elementos da natureza',
+                url: './views/primeiro_projeto_1B_2026/MARIA CLARA DE SOUSA FREITAS/clara.html'
+            },
+            'MARIA EDUARDA DA COSTA ANDRADE': {
+                title: 'Delicias da Val',
+                url: './views/primeiro_projeto_1B_2026/MARIA EDUARDA DA COSTA ANDRADE/index.html'
+            },
+            'MARIA JULIA DOS SANTOS LIMA': {
+                title: 'Vozes do Brasil',
+                url: './views/primeiro_projeto_1B_2026/MARIA JULIA DOS SANTOS LIMA/index.html'
+            },
+            'MARIA VITORIA FERREIRA DA SILVA': {
+                title: 'Explorar o Ceara',
+                url: './views/primeiro_projeto_1B_2026/MARIA VITORIA FERREIRA DA SILVA/index.html'
+            },
+            'MATHEUS ALVES BEZERRA': {
+                title: 'Academia ThaiJiu',
+                url: './views/primeiro_projeto_1B_2026/MATHEUS ALVES BEZERRA/Thaijiu.html'
+            },
+            'PEDRO LAURO GALVAO OLIVEIRA': {
+                title: 'Capcom',
+                url: './views/primeiro_projeto_1B_2026/PEDRO LAURO GALVAO OLIVEIRA/site/site.html'
+            },
+            'PEDRO LUCAS DA SILVA PRADO': {
+                title: 'Enola Holmes',
+                url: './views/primeiro_projeto_1B_2026/PEDRO LUCAS DA SILVA PRADO/HTML/index.html'
+            },
+            'RAEL CHRYSTIAN BARBOSA AZEVEDO': {
+                title: 'Futebol',
+                url: './views/primeiro_projeto_1B_2026/RAEL CHRYSTIAN BARBOSA AZEVEDO/index.html'
+            },
+            'SOPHIA RODRIGUES PINHEIRO CORREIA': {
+                title: 'Uma viagem aos anos 2000',
+                url: './views/primeiro_projeto_1B_2026/SOPHIA RODRIGUES PINHEIRO CORREIA/index.html'
+            },
+            'THYAGO GABRIEL BORDIN MACHADO': {
+                title: 'DOLPHIN',
+                url: './views/primeiro_projeto_1B_2026/THYAGO GABRIEL BORDIN MACHADO/index.html'
+            },
+            'YASMIM ANDRADE MEDEIROS': {
+                title: 'Transformers',
+                url: './views/primeiro_projeto_1B_2026/YASMIM ANDRADE MEDEIROS/index.html'
+            }
+        };
+
+        const normalizeName = (name) => name
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim()
+            .toUpperCase();
+
+        developersProjectsGrid.innerHTML = newDevelopers.map((name) => {
+            const project = studentProjects[normalizeName(name)];
+            const cardContent = `
+                <h3 class="font-bold text-ceara-green">${project ? project.title : 'Projeto em breve'}</h3>
                 <span class="developer-project-status">
                     <i class="fas fa-folder-open text-ghibli-peach"></i>
                     Dev: <strong>${name}</strong>
                 </span>
-            </article>
-        `).join('');
+            `;
+
+            if (project) {
+                return `
+                    <a class="developer-project-card developer-project-link has-project" href="${encodeURI(project.url)}">
+                        ${cardContent}
+                    </a>
+                `;
+            }
+
+            return `
+                <article class="developer-project-card">
+                    ${cardContent}
+                </article>
+            `;
+        }).join('');
+
+        developersProjectsGrid.addEventListener('click', (event) => {
+            if (event.target.closest('.developer-project-link')) {
+                sessionStorage.removeItem('primeiroProjetoPreviousPage');
+            }
+        });
 
         openProjectsModalButton.addEventListener('click', () => projectsModal.showModal());
         closeProjectsModalButton.addEventListener('click', () => projectsModal.close());
-        dismissProjectsModalButton.addEventListener('click', () => projectsModal.close());
         projectsModal.addEventListener('click', (event) => {
             if (event.target === projectsModal) {
                 projectsModal.close();
             }
         });
+
+        if (sessionStorage.getItem('openPrimeirosProjetosModal') === '1') {
+            sessionStorage.removeItem('openPrimeirosProjetosModal');
+            window.addEventListener('load', () => {
+                const projectsCard = document.getElementById('primeiros-projetos');
+                projectsCard?.scrollIntoView({ block: 'center' });
+                if (!projectsModal.open) {
+                    projectsModal.showModal();
+                }
+            });
+        }
     </script>
 
-    <script>
-        // Inicialização do Swiper para parceiros
-        const parceirosSwiper = new Swiper('.parceiros-swiper', {
-            slidesPerView: 2,
-            spaceBetween: 50,
-            loop: true,
-            autoplay: {
-                delay: 3000,
-                disableOnInteraction: false,
-            },
-            breakpoints: {
-                640: {
-                    slidesPerView: 3,
-                    spaceBetween: 50,
-                },
-                768: {
-                    slidesPerView: 4,
-                    spaceBetween: 50,
-                },
-                1024: {
-                    slidesPerView: 5,
-                    spaceBetween: 50,
-                },
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev',
-            },
-            effect: 'coverflow',
-            coverflowEffect: {
-                rotate: 0,
-                stretch: 0,
-                depth: 100,
-                modifier: 1,
-                slideShadows: false,
-            },
-        });
-    </script>
 </body>
 
 </html>

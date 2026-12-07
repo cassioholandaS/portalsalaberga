@@ -1,0 +1,23 @@
+body {
+    background-color: rgb(68, 95, 185);
+}
+
+.texto-destaque {
+    font-size: 40px;
+    color: #fbff04;
+   
+}
+
+.botao {
+    display: inline-block;
+    background-color: black;
+    color: white;
+    padding: 15px 24px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 8px;
+}
+.botao:hover {
+    background-color: darkred;
+}

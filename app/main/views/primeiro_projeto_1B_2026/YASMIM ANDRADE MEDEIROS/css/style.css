@@ -1,0 +1,22 @@
+body{
+  text-align: center;
+   height: 100vh;
+    background: linear-gradient(to bottom, #4d6099, #283d7a);
+  background-color: #;
+  font-family: Times New Roman;
+}
+h1{
+  color: #ffffff;
+}
+h3{
+  color: #ffffff;
+}
+p{
+  color: #ffffff;
+}
+a{
+  color: #b4c5fa;
+}
+img{
+  align-content: center;
+}

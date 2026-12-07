@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <title>A Origem do Futebol</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="cabecalho">
+    <p class="subtitulo"> </p>
+    <h1> A ORIGEM DO FUTEBOL </h1>
+    <p>Conheça a história do esporte que conquistou o mundo!</p>
+</header>
+
+   <nav class="menu">
+    <a href="../index.html"> Página inicial</a>
+    <a href="Origem.html"> Origem</a>
+    <a href="No Brasil.html"> No Brasil</a>
+    <a href="Copa do Mundo.html"> Copa do Mundo</a>
+    <a href="Futebol Feminino.html"> Futebol Feminino</a>
+    <a href="Na Sociedade.html"> Na Sociedade</a>
+    <a href="Curiosidades.html"> Curiosidades</a> 
+    <a href="Resumo.html"> Resumo </a>
+  </nav>
+
+ <main>
+ 
+    <h2>6. Curiosidades sobre o futebol</h2>
+
+    <p>
+        O Futebol possui recordes e fatos interessantes
+        que fazem parte da história desse esporte.
+        Veja algumas curiosidades:
+    </p>
+
+    <div class="cartoes">
+
+        <div class="cartao">
+            <h3>1. O Recorde de Pelé</h3>
+            <p>
+                Pelé entrou na história como o jogador mais
+                jovem a marcar um gol em uma final 
+                de Copa do Mundo. Ele conseguiu esse recorde
+                aos 17 anos, na Copa de 1958, que o Brasil foi
+                campeão.
+                
+            </p>
+        </div>
+
+        <div class="cartao">
+            <h3>2. Cartões no Futebol</h3>
+            <p>
+                Os cartões amarelo e vermelho foram
+                utilizados pela primeira vez em uma
+                Copa do Mundo em 1970, que aconteceu no México.
+
+            </p>
+        </div>
+
+        <div class="cartao">
+            <h3>3. Recorde de um Clube</h3>
+            <p>
+                O Real Madrid é o maior campeão da Liga
+                dos Campeões da UEFA, com 15 títulos
+                conquistado, sendo seu ultimo título na
+                temporada 23/24.
+
+            </p>
+        </div>
+
+        <div class="cartao">
+            <h3>4. Senhor Champions </h3>
+            <p>
+                Cristiano Ronaldo recebeu
+                esse apelido por ser o maior
+                artilheiro da Liga Dos Campeões
+                da UEFA, marcando incriveis 130
+                gols.
+            </p>
+        </div>
+
+        <div class="cartao">
+            <h3>5. Maior Transferência</h3>
+            <p>A maior transferência da história 
+               do futebol é a de Neymar Jr, do 
+               FC Barcelona para o Paris Saint‑Germain, 
+               que aconteceu no dia 3 de Agosto de 2017,
+               pelo valor de 222 milhões de Euros. 
+            </p>
+ 
+        </div>
+
+        <div class="cartao">
+    <h3>6. O Ano Mágico de Messi</h3>
+    <p>
+        Na temporada 11/12, Lionel Messi marcou
+        91 gols em jogos oficiais pelo Barcelona
+        e pela seleção argentina, estabelecendo
+        um recorde histórico de gols em um único ano.
+
+    </p>
+</div>
+
+    </div>
+
+ </main>
+
+<script data-salaberga-portal-back-button>
+(function () {
+    var marker = '/app/main/';
+    var path = window.location.pathname;
+    var markerIndex = path.indexOf(marker);
+    var portalUrl = markerIndex >= 0
+        ? window.location.origin + path.substring(0, markerIndex) + marker + 'index.php'
+        : window.location.origin + '/';
+
+    var style = document.createElement('style');
+    style.textContent = '#salaberga-portal-back{position:fixed!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:10px 14px!important;border:1px solid rgba(45,80,22,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.96)!important;color:#2d5016!important;text-decoration:none!important;font-family:Arial,sans-serif!important;font-size:14px!important;font-weight:700!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important;line-height:1!important;backdrop-filter:blur(6px)!important}#salaberga-portal-back:hover{background:#7fb069!important;border-color:#7fb069!important;color:#fff!important}#salaberga-portal-back:focus,#salaberga-portal-back:focus-visible,#salaberga-portal-back:active{outline:none!important;box-shadow:0 6px 18px rgba(45,80,22,.20)!important}@media(max-width:640px){#salaberga-portal-back{min-height:38px!important;padding:9px 12px!important;font-size:13px!important}}';
+    document.head.appendChild(style);
+
+    function projectFolder(pathname) {
+        var collection = '/primeiro_projeto_1B_2026/';
+        var start = pathname.indexOf(collection);
+        if (start < 0) return '';
+        var rest = pathname.substring(start + collection.length);
+        var folder = rest.split('/')[0];
+        return folder ? collection + folder : collection;
+    }
+
+    var currentFolder = projectFolder(window.location.pathname);
+    var previousSessionPage = sessionStorage.getItem('primeiroProjetoPreviousPage') || '';
+    var referrer = null;
+    try { if (document.referrer) referrer = new URL(document.referrer); } catch (error) {}
+    var cameFromSameProject = false;
+
+    if (referrer && referrer.origin === window.location.origin
+        && projectFolder(referrer.pathname) === currentFolder
+        && referrer.pathname !== window.location.pathname) {
+        cameFromSameProject = true;
+    } else if (previousSessionPage
+        && previousSessionPage !== window.location.pathname
+        && projectFolder(previousSessionPage) === currentFolder) {
+        cameFromSameProject = true;
+    }
+
+    sessionStorage.setItem('primeiroProjetoPreviousPage', window.location.pathname);
+
+    var link = document.createElement('a');
+    link.id = 'salaberga-portal-back';
+    link.href = portalUrl;
+
+    if (cameFromSameProject) {
+        link.textContent = '← Voltar';
+        link.setAttribute('aria-label', 'Voltar para a página anterior do projeto');
+    } else {
+        link.textContent = '← Voltar ao portal';
+        link.setAttribute('aria-label', 'Voltar ao portal');
+    }
+
+    link.addEventListener('click', function (event) {
+        if (cameFromSameProject && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+        } else {
+            sessionStorage.setItem('openPrimeirosProjetosModal', '1');
+        }
+    });
+    document.body.appendChild(link);
+
+    function placeButton() {
+        var candidates = [
+            { right: '16px', bottom: '16px' },
+            { left: '16px', bottom: '16px' },
+            { right: '16px', top: '16px' },
+            { left: '16px', top: '16px' }
+        ];
+        var blockers = Array.prototype.slice.call(document.querySelectorAll('header, nav, [role="navigation"], .navbar, .menu, .header'))
+            .filter(function (element) {
+                var rect = element.getBoundingClientRect();
+                var elementStyle = window.getComputedStyle(element);
+                return rect.width > 0 && rect.height > 0 && elementStyle.visibility !== 'hidden';
+            });
+        var width = Math.min(link.offsetWidth || 170, 220);
+        var height = link.offsetHeight || 40;
+        var gutter = 16;
+        var selected = candidates[0];
+
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            var rect = {
+                left: candidate.left ? gutter : window.innerWidth - gutter - width,
+                right: candidate.right ? window.innerWidth - gutter : gutter + width,
+                top: candidate.top ? gutter : window.innerHeight - gutter - height,
+                bottom: candidate.bottom ? window.innerHeight - gutter : gutter + height
+            };
+            var overlap = blockers.some(function (element) {
+                var block = element.getBoundingClientRect();
+                return rect.left < block.right && rect.right > block.left && rect.top < block.bottom && rect.bottom > block.top;
+            });
+            if (!overlap) { selected = candidate; break; }
+        }
+
+        candidates.forEach(function (candidate) {
+            Object.keys(candidate).forEach(function (property) { link.style.removeProperty(property); });
+        });
+        link.style.setProperty('left', selected.left || 'auto', 'important');
+        link.style.setProperty('right', selected.right || 'auto', 'important');
+        link.style.setProperty('top', selected.top || 'auto', 'important');
+        link.style.setProperty('bottom', selected.bottom || 'auto', 'important');
+    }
+
+    placeButton();
+    window.addEventListener('resize', placeButton);
+    window.addEventListener('load', placeButton);
+}());
+</script></body>
+</html>

@@ -1,0 +1,33 @@
+.fundo{
+    background-image: url("../Imagens/wallpapersden.com_grand-theft-auto-iv_1920x1080.jpg");   
+}
+
+.principal{
+    color: rgb(126, 61, 8);
+    font-style: italic;
+    font-size: 70px;
+    -webkit-text-stroke-width: 2px;
+    -webkit-text-stroke-color: rgb(80, 34, 3);
+}
+
+
+.texto{
+    color: rgb(0, 0, 0);
+    font-style: oblique;
+    font-size: 30px;
+}
+
+.obs{
+    color: rgb(5, 173, 33);
+    font-style: oblique;
+    font-size: 38px;
+}
+
+.nome{
+    color:  rgb(228, 159, 9);
+    font-style: italic;
+    font-size: 45px;
+  
+   
+}
+

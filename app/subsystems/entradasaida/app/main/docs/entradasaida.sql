@@ -7457,7 +7457,7 @@ ALTER TABLE `usuario`
 CREATE TABLE `restricao` (
   `id_restricao` int(11) NOT NULL AUTO_INCREMENT,
   `nome` varchar(100) NOT NULL,
-  `tipo_registro` enum('entrada','saida','estagio','todos') NOT NULL DEFAULT 'todos',
+  `tipo_registro` enum('entrada','saida','estagio','todos','presenca_estagio') NOT NULL DEFAULT 'todos',
   `modo` enum('bloquear','permitir') NOT NULL DEFAULT 'bloquear',
   `hora_inicio` time NOT NULL,
   `hora_fim` time NOT NULL,
@@ -7467,6 +7467,9 @@ CREATE TABLE `restricao` (
   PRIMARY KEY (`id_restricao`),
   KEY `idx_restricao_ativa_horario` (`ativo`,`hora_inicio`,`hora_fim`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `restricao` (`id_restricao`, `nome`, `tipo_registro`, `modo`, `hora_inicio`, `hora_fim`, `ativo`) VALUES
+(1, 'Estágio integral - 3º ano', 'presenca_estagio', 'bloquear', '00:00:00', '23:59:00', 1);
 
 --
 -- Estrutura para tabela `restricao_turma`
