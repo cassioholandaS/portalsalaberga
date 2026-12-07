@@ -41,6 +41,12 @@
       --gold: #ffb000;
       --amber: #f59e0b;
       --peach: #f6a623;
+      --escala-predominancia-negativa: #dc2626;
+      --escala-tendencia-negativa: #f97316;
+      --escala-equilibrio-negativo: #eab308;
+      --escala-equilibrio-positivo: #22c55e;
+      --escala-tendencia-positiva: #0ea5e9;
+      --escala-predominancia-positiva: #2563eb;
       --bg: #eaf4e7;
       --surface: #ffffff;
       --surface2: #ffffff;
@@ -630,12 +636,16 @@
     .dashboard-panel { position:relative; overflow:hidden; min-height:244px; border-left:5px solid var(--gold); box-shadow:0 5px 18px rgba(7,91,45,0.04); }
     .dashboard-panel::after { content:''; position:absolute; right:-32px; bottom:-48px; width:142px; height:142px; border-radius:50%; background:rgba(255,176,0,0.07); pointer-events:none; }
     .dashboard-panel > * { position:relative; z-index:1; }
-    .dashboard-panel--green { border-left-color:var(--c3); }
+    .dashboard-student-column { display:flex; flex-direction:column; gap:18px; min-width:0; }
+    .dashboard-panel--green { align-self:stretch; min-height:0; padding:14px !important; border-left-color:var(--c3); }
     .dashboard-panel--green::after { background:rgba(0,166,81,0.06); }
-    .dashboard-guide { display:flex; justify-content:flex-start; margin-top:18px; }
-    .dashboard-guide--pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .dashboard-panel--green > div:first-child { margin-bottom:8px !important; }
+    .dashboard-panel--green #dash-students { max-height:160px; overflow-y:auto; scrollbar-width:thin; }
+    .dashboard-bottom-grid { display:grid; grid-template-columns:1fr; gap:18px; margin-top:18px; align-items:stretch; }
+    .dashboard-guide { display:grid; grid-template-columns:1fr; align-content:start; gap:18px; width:100%; margin-top:0; }
+    .dashboard-guide--pair { grid-template-columns:1fr; }
     .dashboard-guide-link {
-      display:flex; align-items:center; gap:15px; width:min(100%,540px); min-height:86px;
+      display:flex; align-items:center; gap:15px; width:100%; min-width:0; min-height:86px;
       padding:15px 20px; border:1px solid var(--border); border-left:5px solid var(--c3);
       border-radius:14px; background:var(--surface2); color:var(--text); text-decoration:none;
       box-shadow:0 5px 18px rgba(7,91,45,0.05);
@@ -656,7 +666,25 @@
       display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding-left:8px;
       color:var(--c1); font-size:12px; font-weight:700; white-space:nowrap;
     }
-    @media (max-width:900px) { .dashboard-guide--pair { grid-template-columns:1fr; } }
+    .dashboard-scale-card { min-width:0; padding:17px 19px; }
+    .dashboard-scale-title { font-size:14px; font-weight:700; }
+    .dashboard-scale-description { margin-top:2px; color:var(--text-muted); font-size:11px; line-height:1.45; }
+    .dashboard-scale-bar { height:13px; margin-top:18px; border:1px solid rgba(31,41,55,.12); border-radius:99px; background:linear-gradient(90deg,var(--escala-predominancia-negativa) 0%,var(--escala-tendencia-negativa) 20%,var(--escala-equilibrio-negativo) 40%,var(--escala-equilibrio-negativo) 49.5%,var(--escala-equilibrio-positivo) 50%,var(--escala-equilibrio-positivo) 60%,var(--escala-tendencia-positiva) 80%,var(--escala-predominancia-positiva) 100%); }
+    .dashboard-scale-ticks { position:relative; height:18px; margin-top:4px; color:var(--text-muted); font-size:9px; }
+    .dashboard-scale-ticks span { position:absolute; transform:translateX(-50%); }
+    .dashboard-scale-ticks span:first-child { transform:none; }
+    .dashboard-scale-ticks span:last-child { transform:translateX(-100%); }
+    .dashboard-scale-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; margin-top:9px; }
+    .dashboard-scale-legend-column { display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .dashboard-scale-legend-item { display:flex; align-items:flex-start; gap:7px; min-width:0; font-size:10px; line-height:1.35; }
+    .dashboard-scale-legend-item i { width:8px; height:8px; flex:0 0 8px; margin-top:3px; border-radius:50%; }
+    .dashboard-scale-legend-item span { min-width:0; }
+    .dashboard-scale-legend-item strong { display:block; font-size:10px; }
+    .dashboard-scale-note { margin-top:10px; color:var(--text-muted); font-size:9px; line-height:1.4; }
+    @media (max-width:900px) {
+      .dashboard-bottom-grid { grid-template-columns:1fr; }
+      .dashboard-guide--pair { grid-template-columns:1fr; }
+    }
     .diag-list { display:flex; flex-direction:column; gap:15px; padding-top:2px; }
     .diag-item { position:relative; }
     .diag-item-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
@@ -673,11 +701,15 @@
     .evolucao-dashboard-aluno-nome { display:flex; align-items:center; gap:7px; margin-bottom:9px; color:#294235; font-size:12px; font-weight:700; }
     .evolucao-dashboard-aluno-nome i { color:var(--c2); font-size:13px; }
     .evolucao-dashboard-item { margin-top:8px; }
-    .evolucao-dashboard-item-top { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; }
-    .evolucao-dashboard-item-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#52675a; }
-    .evolucao-dashboard-score { flex-shrink:0; font-size:11px; font-weight:800; }
+    .evolucao-dashboard-item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; font-size:11px; }
+    .evolucao-dashboard-item-title { flex:1 1 38%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#52675a; }
+    .evolucao-dashboard-score { flex:0 1 62%; font-size:10px; font-weight:800; line-height:1.35; text-align:right; white-space:normal; }
     .evolucao-dashboard-track { height:7px; margin-top:5px; overflow:hidden; border-radius:99px; background:linear-gradient(90deg,#f3c4bd 0 50%,#d7eddf 50% 100%); }
     .evolucao-dashboard-track span { display:block; height:100%; border-radius:99px; background:var(--c2); transition:width .25s ease; }
+    .evolucao-dashboard-track--quesito span { opacity:.45; transition:opacity .2s ease; }
+    .evolucao-dashboard-item:hover .evolucao-dashboard-track--quesito span { opacity:1; }
+    .evolucao-dashboard-aluno--comparavel .evolucao-dashboard-track--quesito span { opacity:1; }
+    .evolucao-dashboard-track--general { height:9px; margin-top:7px; }
 
     @keyframes evolucao-dashboard-preencher {
       from { width:0; }
@@ -696,7 +728,7 @@
     .evolucao-dashboard-track { background:#d7eddf; }
     .evolucao-dashboard-track span { background:var(--c2); }
     .evolucao-dashboard-detail { margin-top:4px; color:var(--text-muted); font-size:10px; }
-    .evolucao-dashboard-general { margin-top:12px; padding-top:10px; border-top:1px solid var(--border); }
+    .evolucao-dashboard-general { margin:12px 0; padding:10px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
     .evolucao-dashboard-general .evolucao-dashboard-item-title { color:#294235; font-weight:800; }
     .evolucao-dashboard-interpretation { margin-top:6px; color:#52675a; font-size:11px; }
 
@@ -916,18 +948,13 @@
       margin-bottom:10px;
       flex:0 0 auto;
     }
-    #evolucao-tendencia {
-      margin-top:14px;
-      padding:12px 14px;
-      border-radius:10px;
-      background:rgba(72, 151, 98, 0.10);
-      border:1px solid rgba(72, 151, 98, 0.16);
-      font-size:11px;
-      line-height:1.5;
-      color:var(--text);
+    #evolucao-escala-legenda {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      margin-bottom:8px;
+      flex:0 0 auto;
     }
-    .evolucao-tendencia-conteudo { width:100%; }
-    .evolucao-tendencia-conteudo--vazio { text-align:center; }
     @media (min-width:769px) {
       .content.content--avaliacao {
         display:flex;
@@ -1055,17 +1082,9 @@
       #page-relatorios .evolucao-grafico-legenda { padding:10px; }
       #page-relatorios #evolucao-legenda { gap:5px; }
       #page-relatorios #evolucao-legenda > div { margin-bottom:0 !important; }
-      #page-relatorios #evolucao-tendencia {
-        display:flex;
-        flex:1 1 auto;
-        align-items:center;
-        margin-top:14px !important;
-        padding:16px 12px !important;
-        line-height:1.7 !important;
-      }
       #page-relatorios .evolucao-tabela-alternador-wrap { margin-top:auto; padding-top:10px; }
       #page-relatorios .evolucao-tabela-controles { flex:0 0 auto; margin-top:10px; }
-      #page-relatorios .table-scroll { flex:1 1 0; min-height:0; overflow-x:auto; overflow-y:hidden; }
+      #page-relatorios .table-scroll { flex:1 1 0; min-height:0; overflow-x:auto; overflow-y:auto; }
       #page-relatorios .table-scroll table { height:100%; }
       #page-relatorios .table-scroll--empty { flex:0 0 auto; }
       #page-relatorios .table-scroll--empty table { height:auto; }
@@ -1940,19 +1959,42 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
         </div>
 
       <!-- Alunos vinculados -->
-      <div class="card dashboard-panel dashboard-panel--green" style="padding:22px">
-        <div style="margin-bottom:16px">
-          <div>
-            <div id="dash-students-title" style="font-size:14.5px;font-weight:700">Alunos Vinculados</div>
-            <div id="dash-students-subtitle" style="font-size:11px;color:var(--text-muted)">Aluno(s) vinculado(s) ao acompanhamento</div>
+      <div class="dashboard-student-column">
+        <div class="card dashboard-panel dashboard-panel--green" style="padding:22px">
+          <div style="margin-bottom:16px">
+            <div>
+              <div id="dash-students-title" style="font-size:14.5px;font-weight:700">Alunos Vinculados</div>
+              <div id="dash-students-subtitle" style="font-size:11px;color:var(--text-muted)">Aluno(s) vinculado(s) ao acompanhamento</div>
+            </div>
+          </div>
+          <div id="dash-students">
+            <div class="empty">
+              <i class="bi bi-person-x"></i>
+              <span style="font-size:13.5px;font-weight:600">Nenhum aluno vinculado</span>
+            </div>
           </div>
         </div>
-        <div id="dash-students">
-          <div class="empty">
-            <i class="bi bi-person-x"></i>
-            <span style="font-size:13.5px;font-weight:600">Nenhum aluno vinculado</span>
+        <section class="card dashboard-scale-card" aria-labelledby="dashboard-scale-title">
+          <div class="dashboard-scale-title" id="dashboard-scale-title">Escala operacional do índice</div>
+          <div class="dashboard-scale-description">O valor do quesito ou índice geral determina a descrição e a faixa correspondentes.</div>
+          <div class="dashboard-scale-bar" role="img" aria-label="Barra de 0 a 100 por cento com cores em progressão do vermelho ao laranja, amarelo, verde e azul"></div>
+          <div class="dashboard-scale-ticks" aria-hidden="true">
+            <span style="left:0%">0%</span><span style="left:20%">20%</span><span style="left:40%">40%</span><span style="left:50%">50%</span><span style="left:60%">60%</span><span style="left:80%">80%</span><span style="left:100%">100%</span>
           </div>
-        </div>
+          <div class="dashboard-scale-legend">
+            <div class="dashboard-scale-legend-column">
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-predominancia-negativa)"></i><span><strong>Predominância negativa</strong>0%–20%</span></div>
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-tendencia-negativa)"></i><span><strong>Tendência negativa</strong>21%–40%</span></div>
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-equilibrio-negativo)"></i><span><strong>Equilíbrio com tendência negativa</strong>41%–49,99%</span></div>
+            </div>
+            <div class="dashboard-scale-legend-column">
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-equilibrio-positivo)"></i><span><strong>Equilíbrio com tendência positiva</strong>50%–60%</span></div>
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-tendencia-positiva)"></i><span><strong>Tendência positiva</strong>61%–80%</span></div>
+              <div class="dashboard-scale-legend-item"><i style="background:var(--escala-predominancia-positiva)"></i><span><strong>Predominância positiva</strong>81%–100%</span></div>
+            </div>
+          </div>
+          <div class="dashboard-scale-note">Faixas operacionais iniciais para orientação; não são parâmetros clínicos ou científicos validados.</div>
+        </section>
       </div>
       </div>
       <?php
@@ -1982,18 +2024,20 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
       }
       ?>
       <?php if ($guiasInicio): ?>
-      <div class="dashboard-guide<?= count($guiasInicio) > 1 ? ' dashboard-guide--pair' : '' ?>">
-        <?php foreach ($guiasInicio as $guiaInicio): ?>
-        <?php $arquivoGuiaInicio = dirname(__DIR__, 2) . '/docs/' . $guiaInicio['arquivo']; ?>
-        <a class="dashboard-guide-link" href="docs/<?= htmlspecialchars($guiaInicio['arquivo'], ENT_QUOTES, 'UTF-8') ?>?v=<?= filemtime($arquivoGuiaInicio) ?>" target="_blank" rel="noopener" aria-label="Abrir o guia do usuário do <?= htmlspecialchars($guiaInicio['rotulo'], ENT_QUOTES, 'UTF-8') ?> em uma nova aba">
-          <span class="dashboard-guide-icon" aria-hidden="true"><i class="bi bi-book-half"></i></span>
-          <span class="dashboard-guide-copy">
-            <span class="dashboard-guide-title"><?= htmlspecialchars($guiaInicio['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
-            <span class="dashboard-guide-description"><?= htmlspecialchars($guiaInicio['descricao'], ENT_QUOTES, 'UTF-8') ?></span>
-          </span>
-          <span class="dashboard-guide-action">Abrir guia <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-        </a>
-        <?php endforeach; ?>
+      <div class="dashboard-bottom-grid">
+        <div class="dashboard-guide<?= count($guiasInicio) > 1 ? ' dashboard-guide--pair' : '' ?>">
+          <?php foreach ($guiasInicio as $guiaInicio): ?>
+          <?php $arquivoGuiaInicio = dirname(__DIR__, 2) . '/docs/' . $guiaInicio['arquivo']; ?>
+          <a class="dashboard-guide-link" href="docs/<?= htmlspecialchars($guiaInicio['arquivo'], ENT_QUOTES, 'UTF-8') ?>?v=<?= filemtime($arquivoGuiaInicio) ?>" target="_blank" rel="noopener" aria-label="Abrir o guia do usuário do <?= htmlspecialchars($guiaInicio['rotulo'], ENT_QUOTES, 'UTF-8') ?> em uma nova aba">
+            <span class="dashboard-guide-icon" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+            <span class="dashboard-guide-copy">
+              <span class="dashboard-guide-title"><?= htmlspecialchars($guiaInicio['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
+              <span class="dashboard-guide-description"><?= htmlspecialchars($guiaInicio['descricao'], ENT_QUOTES, 'UTF-8') ?></span>
+            </span>
+            <span class="dashboard-guide-action">Abrir guia <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+          </a>
+          <?php endforeach; ?>
+        </div>
       </div>
       <?php endif; ?>
     </div>
@@ -2083,6 +2127,7 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           <div><label class="lbl" for="evolucao-aluno">Aluno</label><select id="evolucao-aluno" class="inp"></select></div>
           <?php endif; ?>
           <div><label class="lbl" for="evolucao-quesito">Quesito</label><select id="evolucao-quesito" class="inp"><option value="__todos">Todos os quesitos</option></select></div>
+          <div><label class="lbl" for="evolucao-grafico-periodo">Janela do gráfico</label><select id="evolucao-grafico-periodo" class="inp"><option value="diario">Diário</option><option value="semanal" selected>Semanal</option><option value="mensal">Mensal</option><option value="bimestral">Bimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option></select></div>
           <div>
             <span class="lbl">Período</span>
             <div style="display:flex;gap:18px;align-items:center;min-height:42px;padding:0 2px">
@@ -2117,8 +2162,8 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           <div>
             <div class="evolucao-grafico-mobile-stage" id="evolucao-grafico-mobile-stage">
               <div class="evolucao-grafico-box">
-                <div class="evolucao-grafico-titulo">Evolução por período</div>
-                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Feliz corresponde a Bom, neutro a Neutro e triste a Ruim.</div>
+                <div class="evolucao-grafico-titulo">Evolução dos quesitos por período</div>
+                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">O afastamento entre pontos coincidentes é apenas visual; os percentuais reais e as cores seguem a escala operacional.</div>
                 <svg id="evolucao-grafico" viewBox="0 0 760 320"></svg>
                 <div class="evolucao-grafico-eixo">Registros: data, hora e período</div>
               </div>
@@ -2128,9 +2173,10 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             </div>
           </div>
           <div class="evolucao-grafico-legenda">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px">Linhas por quesito</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
             <div id="evolucao-legenda"></div>
-            <div id="evolucao-tendencia" style="margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(0,166,81,.08);font-size:11px;line-height:1.5"></div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Bolinhas · escala operacional</div>
+            <div id="evolucao-escala-legenda"></div>
             <div class="evolucao-tabela-alternador-wrap">
               <div class="evolucao-tabela-alternador" role="group" aria-label="Tipo de registro exibido">
                 <button type="button" class="is-active" data-evolucao-tabela-tipo="avaliacoes" aria-pressed="true" onclick="alternarTabelaEvolucao('avaliacoes')"><i class="bi bi-clipboard2-check"></i> Avaliações</button>
@@ -2140,11 +2186,12 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           </div>
         </div>
         <div class="evolucao-tabela-controles">
-          <div class="evolucao-tabela-titulo">Registros do aluno</div>
+          <div class="evolucao-tabela-titulo" id="evolucao-tabela-titulo">Evolução detalhada por quesito</div>
         </div>
         <div class="table-scroll" style="margin-top:8px">
-          <table style="width:100%;border-collapse:collapse;min-width:650px">
-            <thead id="evolucao-tabela-cabecalho"><tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">DATA</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">AVALIAÇÃO</th><th style="text-align:left;padding:11px;font-size:10px">OBSERVAÇÃO</th></tr></thead>
+          <table style="width:100%;border-collapse:collapse;min-width:650px;table-layout:fixed">
+            <colgroup id="evolucao-tabela-colunas"></colgroup>
+            <thead id="evolucao-tabela-cabecalho"><tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:10px">EVOLUÇÃO NO REGISTRO</th></tr></thead>
             <tbody id="evolucao-tabela"></tbody>
           </table>
         </div>

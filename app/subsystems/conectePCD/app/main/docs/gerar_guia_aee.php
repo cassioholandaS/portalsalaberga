@@ -137,30 +137,31 @@ function itemManualAEE(FPDF $pdf, float $x, float $y, float $largura, int $numer
 $pastaImagens = __DIR__ . '/storyboard_aee';
 $paginas = [
     [
-        'titulo' => 'Painel principal e guias',
+        'titulo' => 'Painel principal e evolução',
         'imagem' => '01-inicio.png',
-        'marcadores' => [[1, 1054, 30], [2, 664, 194], [3, 1054, 194], [4, 244, 105], [5, 249, 700]],
+        'marcadores' => [[1, 1054, 30], [2, 650, 180], [3, 1054, 180], [4, 244, 105], [5, 1047, 422], [6, 177, 757]],
         'itens' => [
             ['Indicadores', 'Confira os totais de alunos, acompanhantes e turmas atendidas.'],
-            ['Evolução geral', 'Acompanhe o índice de desempenho de 0% a 100%, as contribuições dos quesitos e as médias diárias por período.'],
+            ['Evolução geral', 'Acompanhe o índice ponderado, as contribuições dos quesitos e as médias diárias do período selecionado.'],
             ['Alunos recentes', 'Abra o perfil de um aluno para conferir seus dados e acompanhamentos.'],
             ['Menu de navegação', 'Acesse os módulos de alunos, planos, relatórios, usuários, quesitos e condições gerais.'],
+            ['Escala operacional', 'Consulte as faixas de interpretação do índice geral e das contribuições individuais.'],
             ['Conta e sessão', 'Confira o perfil conectado e use Sair para encerrar o acesso com segurança.']
         ],
-        'nota' => 'A conta e o aluno exibidos são fictícios. Informações de outros registros locais foram ocultadas nas capturas.'
+        'nota' => 'A conta e o aluno demonstrativo exibidos são fictícios. Um registro de aluno foi omitido por privacidade. Sem avaliações registradas, o gráfico permanece vazio.'
     ],
     [
         'titulo' => 'Como interpretar a Evolução geral',
         'imagem' => 'evolucao-geral.png',
-        'marcadores' => [[1, 936, 9], [2, 260, 190], [3, 916, 293], [4, 916, 259], [5, 600, 350]],
+        'marcadores' => [[1, 1006, 41], [2, 81, 251], [3, 689, 161], [4, 1041, 218], [5, 975, 142]],
         'itens' => [
-            ['Período', 'Selecione diário, semanal, mensal, bimestral, semestral ou anual. O filtro define quais registros entram no resumo.'],
-            ['Peso e valência', 'O AEE define o peso de 1 a 5 por quesito. Feliz = +1, Neutro = 0 e Triste = -1; nos períodos agregados, aparece a valência média.'],
-            ['Cálculo', 'P = peso × valência. Com S = soma dos pontos e W = soma dos pesos: Índice geral = ((S / W) + 1) × 50, de 0% a 100%.'],
-            ['Contribuições e períodos', 'Cada quesito é normalizado pela soma dos pesos; a soma das barras resulta no Índice geral. Períodos maiores são médias diárias, sem acumular pontos.'],
-            ['Interpretação', '0–20%: predominância negativa; 21–40%: tendência negativa; 41–49,99%: equilíbrio com tendência negativa; 50%: equilíbrio (ponto de referência); 51–60%: equilíbrio com tendência positiva; 61–80%: tendência positiva; 81–100%: predominância positiva.']
+            ['Período', 'Selecione diário, semanal, mensal, bimestral, semestral ou anual. Os períodos maiores resumem os índices diários incluídos.'],
+            ['Peso e valência', 'O AEE define peso de 1 a 5. Feliz = +1, Neutro = 0 e Triste = -1. Só quesitos observados entram no cálculo; ausência não significa valência neutra.'],
+            ['Cálculo', 'P_i = Peso_i × Valência_i. S = soma dos pontos; W = soma dos pesos avaliados. ID = ((S + W) / (2 × W)) × 100.'],
+            ['Contribuições', 'Cada quesito contribui ((P_i + Peso_i) / (2 × W)) × 100; as contribuições somadas formam o ID. No filtro diário, quando apenas um período foi avaliado, a barra fica cinza e o percentual numérico permanece neutro. Com os dois períodos do dia ou mais de um dia avaliado, a barra e o percentual adotam a cor da escala; o percentual mostra a descrição e a faixa correspondentes. No estado cinza, o cursor restaura a opacidade. Períodos maiores usam médias diárias, sem acumular pontos.'],
+            ['Interpretação', 'O índice geral mostra descrição e faixa: 0–20% predominância negativa; 21–40% tendência negativa; 41–49,99% equilíbrio com tendência negativa; 50–60% equilíbrio com tendência positiva; 61–80% tendência positiva; 81–100% predominância positiva.']
         ],
-        'nota' => 'Fora do diário, o gráfico exige avaliações em todos os dias úteis do intervalo; feriados não são descontados. Use o índice como apoio à análise pedagógica.'
+        'nota' => 'As faixas são orientações operacionais iniciais, não parâmetros clínicos ou científicos validados. Fora do diário, o gráfico exige avaliações em todos os dias úteis do intervalo; feriados não são descontados.'
     ],
     [
         'titulo' => 'Localizar e selecionar aluno',
@@ -278,15 +279,15 @@ $paginas = [
     [
         'titulo' => 'Relatórios de evolução e frequência',
         'imagem' => '12-relatorios.png',
-        'marcadores' => [[1, 495, 100], [2, 516, 480], [3, 947, 110], [4, 1186, 460], [5, 1168, 685]],
+        'marcadores' => [[1, 495, 140], [2, 507, 535], [3, 780, 180], [4, 1110, 555], [5, 1100, 680]],
         'itens' => [
-            ['Filtros', 'Escolha o aluno, o quesito, o período e as datas para delimitar os registros.'],
+            ['Filtros', 'Escolha o aluno e o quesito, a janela (diária, semanal, mensal, bimestral, semestral ou anual), o período do dia e as datas.'],
             ['Gerar relatório', 'Prepare a versão para impressão e use o navegador para imprimir ou salvar em PDF.'],
-            ['Gráfico', 'Compare os resultados dos quesitos no intervalo selecionado.'],
-            ['Tipo de registro', 'Alterne a tabela entre avaliações e frequência para consultar presenças e faltas.'],
-            ['Registros detalhados', 'Confira as datas, os resultados, os quesitos e as observações disponíveis.']
+            ['Gráfico', '“Todos” mostra todas as linhas; um quesito isola sua série. Ruim/Triste = 0%, Neutro = 50% e Bom/Feliz = 100%. O eixo marca intervalos de 10%; quando percentuais coincidem, os pontos são afastados apenas visualmente. Cores e valores reais continuam seguindo a escala operacional.'],
+            ['Legenda e tipo de registro', 'A legenda identifica os quesitos e as faixas da escala operacional. Alterne a tabela entre avaliações e frequência.'],
+            ['Evolução detalhada', 'A tabela informa o intervalo de datas avaliado por quesito, o período e a tendência líquida entre o primeiro e o último registro. A evolução mostra o percentual e a variação em pontos percentuais desde o registro anterior.']
         ],
-        'nota' => 'Feliz equivale a Bom, Neutro permanece Neutro e Triste equivale a Ruim. Ajuste o período para incluir os registros desejados.'
+        'nota' => 'Semanalmente ou em janelas maiores, o gráfico exige avaliações em todos os dias úteis do intervalo; fins de semana são ignorados e feriados não são descontados. Se faltarem dias, a área do gráfico informa a insuficiência. A captura usa dados fictícios do aluno demonstrativo.'
     ],
     [
         'titulo' => 'Consultar registros de frequência',

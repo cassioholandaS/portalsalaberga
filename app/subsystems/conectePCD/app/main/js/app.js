@@ -58,8 +58,12 @@ function carregarAlunos() {
 let curSid = null, relatorios = {}, laudos = {};
 let evolucaoRegistros = [];
 let evolucaoFrequencias = [];
+let evolucaoGeralRelatorios = [];
 let evolucaoGeralDashboard = [];
 let evolucaoGraficoRegistrosVisiveis = [];
+let evolucaoGraficoEstadoSuficiencia = null;
+let evolucaoTabelaRegistrosVisiveis = [];
+let evolucaoTabelaFrequenciasVisiveis = [];
 let evolucaoGraficoResizeObserver = null;
 let evolucaoGraficoResizeKey = '';
 let evolucaoPagina = 1;
@@ -239,7 +243,7 @@ function gerarMapaCoresQuesitos(quesitos) {
   ];
 
   const map = new Map();
-  quesitos.forEach(([id, titulo], index) => {
+  quesitos.forEach(([id], index) => {
     const baseColor = palette[index % palette.length];
     const hueStep = 360 / Math.max(quesitos.length, 1);
     const color = quesitos.length <= palette.length
@@ -287,6 +291,7 @@ function carregarRelatoriosEvolucao() {
     .then(data => {
       evolucaoRegistros = Array.isArray(data) ? data : Array.isArray(data.avaliacoes) ? data.avaliacoes : [];
       evolucaoFrequencias = Array.isArray(data.frequencias) ? data.frequencias : [];
+      evolucaoGeralRelatorios = Array.isArray(data.evolucao_geral_periodos) ? data.evolucao_geral_periodos : [];
       (Array.isArray(data.avisos) ? data.avisos : []).forEach(aviso => {
         toast(aviso, 'bi-exclamation-triangle', 'amber');
       });
@@ -306,6 +311,7 @@ function carregarRelatoriosEvolucao() {
     .catch(error => {
       evolucaoRegistros = [];
       evolucaoFrequencias = [];
+      evolucaoGeralRelatorios = [];
       alunoSelect.innerHTML = '<option value="">Não foi possível carregar</option>';
       renderRelatorioEvolucao();
       toast(error.message || 'Não foi possível carregar os relatórios.', 'bi-x-circle', 'danger');
@@ -325,11 +331,25 @@ function renderRelatorioEvolucao() {
   const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
   const periodo = document.getElementById('evolucao-periodo')?.value || '__todos';
+  const periodoGrafico = document.getElementById('evolucao-grafico-periodo')?.value || 'semanal';
   const inicio = document.getElementById('evolucao-inicio')?.value || '';
   const fim = document.getElementById('evolucao-fim')?.value || '';
   const aluno = students.find(student => String(student.id) === String(alunoId));
-  const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId)) && (periodo === '__todos' || String(item.periodo) === periodo) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
+  const resumoPeriodo = evolucaoGeralRelatorios.find(resumo => String(resumo.aluno_id) === String(alunoId) && resumo.periodo === periodoGrafico);
+  const diasAvaliados = Number(resumoPeriodo?.dias_avaliados) || 0;
+  const diasUteisAvaliados = Number(resumoPeriodo?.dias_uteis_avaliados) || 0;
+  const diasUteisEsperados = Number(resumoPeriodo?.dias_uteis_esperados) || (periodoGrafico === 'diario' ? 1 : 0);
+  const temDadosSuficientes = periodoGrafico === 'diario'
+    ? diasAvaliados >= 1
+    : diasUteisEsperados > 0 && diasUteisAvaliados >= diasUteisEsperados;
+  const inicioPeriodo = resumoPeriodo?.data_inicio || '';
+  const fimPeriodo = resumoPeriodo?.data_fim || '';
+  const inicioEfetivo = inicioPeriodo && inicio && inicio > inicioPeriodo ? inicio : inicioPeriodo || inicio;
+  const fimEfetivo = fimPeriodo && fim && fim < fimPeriodo ? fim : fimPeriodo || fim;
+  const dentroDaJanela = item => (!inicioEfetivo || item.data >= inicioEfetivo) && (!fimEfetivo || item.data <= fimEfetivo);
+  const registrosGrafico = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && (periodo === '__todos' || String(item.periodo) === periodo) && dentroDaJanela(item));
+  const registros = registrosGrafico.filter(item => quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId));
+  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && dentroDaJanela(item));
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
   const nomeEl = document.getElementById('evolucao-aluno-nome');
   const metaEl = document.getElementById('evolucao-aluno-meta');
@@ -338,7 +358,15 @@ function renderRelatorioEvolucao() {
   const resumo = document.getElementById('evolucao-resumo');
   if (resumo) resumo.textContent = `${registros.length} ${registros.length === 1 ? 'avaliação' : 'avaliações'} · ${faltas.length} ${faltas.length === 1 ? 'falta' : 'faltas'}`;
   evolucaoGraficoRegistrosVisiveis = registros;
-  desenharGraficoEvolucao(registros);
+  evolucaoTabelaRegistrosVisiveis = registros;
+  evolucaoTabelaFrequenciasVisiveis = frequencias;
+  evolucaoGraficoEstadoSuficiencia = {
+    suficiente: temDadosSuficientes,
+    periodo: periodoGrafico,
+    diasUteisAvaliados,
+    diasUteisEsperados,
+  };
+  desenharGraficoEvolucao(registros, evolucaoGraficoEstadoSuficiencia);
   observarRedimensionamentoGrafico();
   renderTabelaEvolucao(registros, frequencias);
 }
@@ -352,7 +380,7 @@ function observarRedimensionamentoGrafico() {
     const chave = `${Math.round(width)}x${Math.round(height)}`;
     if (width <= 0 || height <= 0 || chave === evolucaoGraficoResizeKey) return;
     evolucaoGraficoResizeKey = chave;
-    desenharGraficoEvolucao(evolucaoGraficoRegistrosVisiveis);
+    desenharGraficoEvolucao(evolucaoGraficoRegistrosVisiveis, evolucaoGraficoEstadoSuficiencia);
   });
   evolucaoGraficoResizeObserver.observe(svg);
 }
@@ -419,99 +447,224 @@ async function alternarGraficoExpandido() {
   atualizarControleGraficoExpandido();
 }
 
-function desenharGraficoEvolucao(registros) {
+function calcularIndiceNormalizadoQuesito(item) {
+  const peso = Number(item.peso);
+  const valencia = item.valencia === null || item.valencia === undefined || item.valencia === '' ? NaN : Number(item.valencia);
+  if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(valencia) || valencia < -1 || valencia > 1) return null;
+  const pontuacao = peso * valencia;
+  return Math.max(0, Math.min(100, ((pontuacao + peso) / (2 * peso)) * 100));
+}
+
+function desenharGraficoEvolucao(registros, suficiencia = null) {
   const svg = document.getElementById('evolucao-grafico');
   const legenda = document.getElementById('evolucao-legenda');
-  const tendenciaEl = document.getElementById('evolucao-tendencia');
-  if (!svg || !legenda || !tendenciaEl) return;
+  const legendaEscala = document.getElementById('evolucao-escala-legenda');
+  if (!svg || !legenda || !legendaEscala) return;
   const H = 320;
   const dimensoesSvg = svg.getBoundingClientRect();
   const escalaSvg = dimensoesSvg.height > 0 ? dimensoesSvg.height / H : 1;
   const W = dimensoesSvg.width > 0 ? dimensoesSvg.width / escalaSvg : 760;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const niveis = { triste: 0, neutro: 1, feliz: 2 };
-  const rotulos = { triste: 'Ruim', neutro: 'Neutro', feliz: 'Bom' };
+  const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitos = [...new Map(registros.map(item => [String(item.quesito_id), item.quesito])).entries()]
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
-  const quesitosParaCores = [...new Map(evolucaoRegistros.map(item => [String(item.quesito_id), item.quesito])).entries()]
+  const quesitosParaCores = [...new Map(evolucaoRegistros
+    .filter(item => String(item.aluno_id) === String(alunoId))
+    .map(item => [String(item.quesito_id), item.quesito])).entries()]
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
   const mapaCores = gerarMapaCoresQuesitos(quesitosParaCores);
-  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;font-size:12px;line-height:1.2"><span style="display:inline-block;width:26px;height:3px;border-radius:2px;background:${obterCorQuesito(id, titulo, mapaCores)}; margin-left:4px;"></span><span style="padding-left:2px">${escapeEvolucao(titulo)}</span></div>`).join('') || '<span style="font-size:11px;color:var(--text-muted)">Sem dados para o filtro.</span>';
-  if (!registros.length) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem dados para o filtro selecionado</text>`;
-    tendenciaEl.innerHTML = '<div class="evolucao-tendencia-conteudo evolucao-tendencia-conteudo--vazio">Nenhuma tendência disponível.</div>';
+  const coresQuesitos = new Map(quesitos.map(([id, titulo]) => [id, obterCorQuesito(id, titulo, mapaCores)]));
+  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:9px;font-size:10px;line-height:1.2"><span style="display:inline-block;width:22px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)}"></span><span>${escapeEvolucao(titulo)}</span></div>`).join('')
+    || '<span style="font-size:10px;color:var(--text-muted)">Sem dados para o filtro.</span>';
+  legendaEscala.innerHTML = escalaOperacionalDesempenho.map(faixa => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:9px;line-height:1.15"><span style="display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-top:1px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('');
+  if (suficiencia && !suficiencia.suficiente) {
+    const mensagem = 'O período selecionado não possui avaliações suficientes para exibir o gráfico.';
+    const detalhe = suficiencia.diasUteisEsperados > 0
+      ? `São necessárias avaliações em todos os ${suficiencia.diasUteisEsperados} dias úteis do período; encontrados ${suficiencia.diasUteisAvaliados}.`
+      : 'Registre avaliações nos dias úteis do período selecionado.';
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2 - 8}" text-anchor="middle" fill="#718077" font-size="12"><tspan x="${W / 2}">${escapeEvolucao(mensagem)}</tspan><tspan x="${W / 2}" dy="20" font-size="10">${escapeEvolucao(detalhe)}</tspan></text>`;
     return;
   }
-  const left = 64, right = 18, top = 20, bottom = 46, plotW = W - left - right, plotH = H - top - bottom;
-  const chaveEvento = item => `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`;
-  const eventos = [...new Map(registros.map(item => [chaveEvento(item), { data: item.data, hora: item.data_hora_registro, periodo: item.periodo, chave: chaveEvento(item) }])).values()]
-    .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
-  const posicaoEvento = index => {
-    if (eventos.length === 1) return left;
-    return left + (index / (eventos.length - 1)) * plotW;
-  };
-  const quesitosPorEventoNivel = new Map();
+  if (!registros.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem dados para o filtro selecionado</text>`;
+    return;
+  }
+  const eventosMap = new Map();
   registros.forEach(item => {
-    const chave = `${chaveEvento(item)}|${niveis[item.avaliacao]}`;
-    if (!quesitosPorEventoNivel.has(chave)) quesitosPorEventoNivel.set(chave, new Set());
-    quesitosPorEventoNivel.get(chave).add(String(item.quesito_id));
+    const chave = String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
+    if (!eventosMap.has(chave)) {
+      eventosMap.set(chave, {
+        chave,
+        data: item.data,
+        hora: item.data_hora_registro,
+        periodo: item.periodo,
+        registros: [],
+      });
+    }
+    eventosMap.get(chave).registros.push(item);
   });
-  const visualY = item => {
-    const originalY = niveis[item.avaliacao];
-    const chave = `${chaveEvento(item)}|${originalY}`;
-    const ids = [...(quesitosPorEventoNivel.get(chave) || new Set())]
-      .sort((idA, idB) => quesitos.findIndex(([id]) => id === idA) - quesitos.findIndex(([id]) => id === idB) || idA.localeCompare(idB));
-    if (ids.length <= 1) return originalY;
-    const indice = ids.indexOf(String(item.quesito_id));
-    const offsetStep = Math.min(0.1, 0.4 / (ids.length - 1));
-    return originalY + (indice - (ids.length - 1) / 2) * offsetStep;
-  };
+  const eventos = [...eventosMap.values()]
+    .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
+  const indiceEvento = new Map(eventos.map((evento, index) => [evento.chave, index]));
+  const series = quesitos.map(([id, titulo]) => ({
+    id,
+    titulo,
+    cor: coresQuesitos.get(id),
+    pontos: registros
+      .filter(item => String(item.quesito_id) === id)
+      .map(item => {
+        const indice = calcularIndiceNormalizadoQuesito(item);
+        if (indice === null) return null;
+        const eventoIndex = indiceEvento.get(String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`));
+        return eventoIndex === undefined ? null : { item, eventoIndex, indice };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.eventoIndex - b.eventoIndex),
+  })).filter(serie => serie.pontos.length);
+  if (!series.length) {
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem avaliações válidas para o filtro selecionado</text>`;
+    return;
+  }
+  const left = 68, right = 18, top = 20, bottom = 46, plotW = W - left - right, plotH = H - top - bottom;
+  const posicaoEvento = index => eventos.length === 1 ? left + plotW / 2 : left + (index / (eventos.length - 1)) * plotW;
+  const y = indice => top + plotH - (indice / 100) * plotH;
   const horaFormatada = valor => {
     const match = String(valor || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/);
     return match ? match[1] : '--:--';
   };
   const periodoFormatado = periodo => periodo === 'tarde' ? 'Tarde' : 'Manhã';
-  const y = level => top + plotH - level / 3 * plotH;
   let parts = '';
-  [3, 2, 1, 0].forEach(level => { parts += `<line x1="${left}" y1="${y(level)}" x2="${W - right}" y2="${y(level)}" stroke="#dfe6df" stroke-width="1"/>`; });
-  [['Bom', 2.5], ['Neutro', 1.5], ['Ruim', 0.5]].forEach(([label, level]) => { parts += `<text x="${left - 18}" y="${y(level) + 4}" text-anchor="end" fill="#718077" font-size="11">${label}</text>`; });
-  eventos.forEach((evento, index) => { const posicao = posicaoEvento(index); const dataLabel = `${evento.data.slice(8, 10)}/${evento.data.slice(5, 7)}`; const ancoragem = index === 0 ? 'start' : index === eventos.length - 1 ? 'end' : 'middle'; const tamanhoFonte = eventos.length > 8 ? 8 : 9; parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-size="${tamanhoFonte}"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="11">${periodoFormatado(evento.periodo)}</tspan></text>`; });
-  quesitos.forEach(([id, titulo]) => {
-    const cor = obterCorQuesito(id, titulo, mapaCores);
-    const serie = registros.filter(item => String(item.quesito_id) === String(id))
-      .sort((a, b) => eventos.findIndex(evento => evento.chave === chaveEvento(a)) - eventos.findIndex(evento => evento.chave === chaveEvento(b)));
-    const pontos = serie.map(item => {
-      const evento = eventos.findIndex(itemEvento => itemEvento.chave === chaveEvento(item));
-      return `${posicaoEvento(evento)},${y(visualY(item) + 0.5)}`;
-    });
-    if (pontos.length === 1) {
-      const [pontoX, pontoY] = pontos[0].split(',').map(Number);
-      parts += `<line x1="${pontoX - 8}" y1="${pontoY}" x2="${pontoX + 8}" y2="${pontoY}" stroke="${cor}" stroke-width="3" stroke-linecap="round"/>`;
+  escalaOperacionalDesempenho.forEach(faixa => {
+    const ySuperior = y(faixa.maximo);
+    const yInferior = y(faixa.minimo);
+    parts += `<rect x="${left}" y="${ySuperior}" width="${plotW}" height="${yInferior - ySuperior}" fill="${faixa.cor}" fill-opacity="0.07"/>`;
+  });
+  for (let indice = 0; indice <= 100; indice += 10) {
+    const posicao = y(indice);
+    parts += `<line x1="${left}" y1="${posicao}" x2="${W - right}" y2="${posicao}" stroke="#dfe6df" stroke-width="1"/><text x="${left - 10}" y="${posicao + 4}" text-anchor="end" fill="#718077" font-size="10">${indice}%</text>`;
+  }
+  eventos.forEach((evento, index) => {
+    const posicao = posicaoEvento(index);
+    const dataLabel = `${evento.data.slice(8, 10)}/${evento.data.slice(5, 7)}`;
+    const ancoragem = index === 0 ? 'start' : index === eventos.length - 1 ? 'end' : 'middle';
+    const tamanhoFonte = eventos.length > 8 ? 8 : 9;
+    parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-size="${tamanhoFonte}"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="11">${periodoFormatado(evento.periodo)}</tspan></text>`;
+  });
+  const pontosNoMesmoNivel = new Map();
+  series.forEach(serie => serie.pontos.forEach(ponto => {
+    const chave = `${ponto.eventoIndex}|${Math.round(ponto.indice)}`;
+    if (!pontosNoMesmoNivel.has(chave)) pontosNoMesmoNivel.set(chave, []);
+    pontosNoMesmoNivel.get(chave).push(serie.id);
+  }));
+  const yVisual = (serie, ponto) => {
+    const ids = pontosNoMesmoNivel.get(`${ponto.eventoIndex}|${Math.round(ponto.indice)}`) || [];
+    if (ids.length <= 1) return ponto.indice;
+    const posicaoSerie = ids.indexOf(serie.id);
+    const passo = Math.min(1.5, 6 / (ids.length - 1));
+    const percentualArredondado = Math.round(ponto.indice);
+    const posicaoVisual = percentualArredondado <= 5
+      ? ponto.indice + posicaoSerie * passo
+      : percentualArredondado >= 95
+        ? ponto.indice - posicaoSerie * passo
+        : ponto.indice + (posicaoSerie - (ids.length - 1) / 2) * passo;
+    return Math.max(0, Math.min(100, posicaoVisual));
+  };
+  series.forEach(serie => {
+    const coordenadas = serie.pontos.map(ponto => `${posicaoEvento(ponto.eventoIndex)},${y(yVisual(serie, ponto))}`);
+    if (coordenadas.length === 1) {
+      const ponto = serie.pontos[0];
+      const x = posicaoEvento(ponto.eventoIndex);
+      parts += `<line x1="${x - 8}" y1="${y(yVisual(serie, ponto))}" x2="${x + 8}" y2="${y(yVisual(serie, ponto))}" stroke="${serie.cor}" stroke-width="3" stroke-linecap="round"/>`;
     } else {
-      parts += `<polyline points="${pontos.join(' ')}" fill="none" stroke="${cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      parts += `<polyline points="${coordenadas.join(' ')}" fill="none" stroke="${serie.cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
+    serie.pontos.forEach(ponto => {
+      const status = interpretarIndiceDesempenho(ponto.indice);
+      const titulo = `${escapeEvolucao(serie.titulo)} · ${ponto.item.data} ${horaFormatada(ponto.item.data_hora_registro)} · ${periodoFormatado(ponto.item.periodo)}: ${ponto.indice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% · ${status.descricao} (${status.faixa})`;
+      parts += `<circle cx="${posicaoEvento(ponto.eventoIndex)}" cy="${y(yVisual(serie, ponto))}" r="4.5" fill="${status.cor}" stroke="#fff" stroke-width="1.5"><title>${titulo}</title></circle>`;
+    });
   });
   svg.innerHTML = parts;
-  const linhas = quesitos.map(([id, titulo]) => { const serie = registros.filter(item => String(item.quesito_id) === String(id)); const diff = niveis[serie[serie.length - 1].avaliacao] - niveis[serie[0].avaliacao]; return `${escapeEvolucao(titulo)}: ${diff > 0 ? 'melhora' : diff < 0 ? 'piora' : 'estável'}`; });
-  tendenciaEl.innerHTML = `<div class="evolucao-tendencia-conteudo"><strong>Tendência geral:</strong><br>${linhas.join('<br>')}</div>`;
+}
+
+function criarLinhasDetalhamentoEvolucao(registros) {
+  const grupos = new Map();
+  registros.forEach(item => {
+    const indice = calcularIndiceNormalizadoQuesito(item);
+    if (indice === null) return;
+    const id = String(item.quesito_id);
+    if (!grupos.has(id)) grupos.set(id, { id, titulo: item.quesito, registros: [] });
+    grupos.get(id).registros.push({ ...item, indice, indiceArredondado: Math.round(indice) });
+  });
+
+  return [...grupos.values()]
+    .sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt-BR') || a.id.localeCompare(b.id))
+    .flatMap(grupo => {
+      const ordenados = grupo.registros.sort((a, b) => String(a.data).localeCompare(String(b.data))
+        || String(a.data_hora_registro || '').localeCompare(String(b.data_hora_registro || ''))
+        || String(a.periodo).localeCompare(String(b.periodo)));
+      const primeiro = ordenados[0].indiceArredondado;
+      const ultimo = ordenados[ordenados.length - 1].indiceArredondado;
+      const tendencia = ordenados.length < 2
+        ? 'Sem histórico comparável'
+        : ultimo > primeiro
+          ? 'Crescimento líquido'
+          : ultimo < primeiro
+            ? 'Decrescimento líquido'
+            : 'Sem variação líquida';
+      const dataInicial = ordenados[0].data;
+      const dataFinal = ordenados[ordenados.length - 1].data;
+      const intervalo = dataInicial === dataFinal
+        ? formatDateBR(dataInicial)
+        : `${formatDateBR(dataInicial)} – ${formatDateBR(dataFinal)}`;
+
+      return ordenados.map((item, index) => {
+        const anterior = index > 0 ? ordenados[index - 1].indiceArredondado : null;
+        const variacao = anterior === null ? null : item.indiceArredondado - anterior;
+        const movimento = variacao === null
+          ? 'Registro inicial'
+          : variacao > 0
+            ? `Crescimento +${variacao} p.p.`
+            : variacao < 0
+              ? `Decrescimento ${variacao} p.p.`
+              : 'Sem variação';
+        const hora = String(item.data_hora_registro || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/)?.[1] || '';
+        return {
+          ...item,
+          intervalo,
+          periodoFormatado: item.periodo === 'tarde' ? 'Tarde' : item.periodo === 'manha' ? 'Manhã' : item.periodo || '—',
+          tendencia,
+          variacao,
+          movimento,
+          hora,
+        };
+      });
+    });
 }
 
 function renderTabelaEvolucao(registros, frequencias = []) {
   const tbody = document.getElementById('evolucao-tabela');
   if (!tbody) return;
-  const rotulos = { triste: 'Ruim', neutro: 'Neutro', feliz: 'Bom' };
+  const scrollContainer = tbody.closest('.table-scroll');
+  if (scrollContainer) scrollContainer.scrollLeft = 0;
   const cabecalho = document.getElementById('evolucao-tabela-cabecalho');
+  const colunas = document.getElementById('evolucao-tabela-colunas');
+  const titulo = document.getElementById('evolucao-tabela-titulo');
   const tabelaFrequencia = evolucaoTipoTabela === 'frequencia';
   const linhas = (tabelaFrequencia
     ? frequencias.map(item => ({ ...item, tipoRegistro: 'frequencia' }))
-    : registros.map(item => ({ ...item, tipoRegistro: 'avaliacao' })))
-    .sort((a, b) => String(b.data).localeCompare(String(a.data))
-      || String(b.data_hora_registro || '').localeCompare(String(a.data_hora_registro || ''))
-      || String(a.tipoRegistro).localeCompare(String(b.tipoRegistro)));
+      .sort((a, b) => String(b.data).localeCompare(String(a.data))
+        || String(b.data_hora_registro || '').localeCompare(String(a.data_hora_registro || '')))
+    : criarLinhasDetalhamentoEvolucao(registros));
+  if (titulo) titulo.textContent = tabelaFrequencia ? 'Registros de frequência' : 'Evolução detalhada por quesito';
+  if (colunas) {
+    const larguras = tabelaFrequencia ? ['24%', '35%', '41%'] : ['22%', '10%', '20%', '18%', '30%'];
+    colunas.innerHTML = larguras.map(largura => `<col style="width:${largura}">`).join('');
+  }
   if (cabecalho) {
     cabecalho.innerHTML = tabelaFrequencia
       ? '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">DATA</th><th style="text-align:left;padding:11px;font-size:10px">PRESENÇA</th><th style="text-align:left;padding:11px;font-size:10px">REGISTRADO POR</th></tr>'
-      : '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">DATA</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">AVALIAÇÃO</th><th style="text-align:left;padding:11px;font-size:10px">OBSERVAÇÃO</th></tr>';
+      : '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:10px">EVOLUÇÃO NO REGISTRO</th></tr>';
   }
   document.querySelectorAll('[data-evolucao-tabela-tipo]').forEach(botao => {
     const ativo = botao.dataset.evolucaoTabelaTipo === evolucaoTipoTabela;
@@ -528,8 +681,11 @@ function renderTabelaEvolucao(registros, frequencias = []) {
       const presente = Number(item.presente) === 1;
       return `<tr><td style="padding:10px;border-bottom:1px solid var(--border)">${data}</td><td style="padding:10px;border-bottom:1px solid var(--border)"><span class="tag ${presente ? 't-ok' : 't-danger'}">${presente ? 'Presente' : 'Faltou'}</span></td><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--text-muted)">${escapeEvolucao(item.usuario_nome || '—')}</td></tr>`;
     }
-    const classe = item.avaliacao === 'feliz' ? 't-ok' : item.avaliacao === 'neutro' ? 't-warn' : 't-danger';
-    return `<tr><td style="padding:10px;border-bottom:1px solid var(--border)">${data}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.periodo)}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.quesito)}</td><td style="padding:10px;border-bottom:1px solid var(--border)"><span class="tag ${classe}">${escapeEvolucao(rotulos[item.avaliacao] || item.avaliacao)}</span></td><td style="padding:10px;border-bottom:1px solid var(--border);color:var(--text-muted)">${escapeEvolucao(item.observacao || '—')}</td></tr>`;
+    const classeTendencia = item.tendencia === 'Crescimento líquido' ? 't-ok' : item.tendencia === 'Decrescimento líquido' ? 't-danger' : 't-tea';
+    const classeMovimento = item.variacao > 0 ? 't-ok' : item.variacao < 0 ? 't-danger' : 't-tea';
+    const hora = item.hora ? ` ${escapeEvolucao(item.hora)}` : '';
+    const evolucao = `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span>${escapeEvolucao(formatDateBR(item.data) + hora)}</span><strong>${item.indiceArredondado}%</strong><span class="tag ${classeMovimento}">${escapeEvolucao(item.movimento)}</span></div>`;
+    return `<tr><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.intervalo)}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.periodoFormatado)}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.quesito)}</td><td style="padding:10px;border-bottom:1px solid var(--border)"><span class="tag ${classeTendencia}">${escapeEvolucao(item.tendencia)}</span></td><td style="padding:10px;border-bottom:1px solid var(--border)">${evolucao}</td></tr>`;
   }).join('') : `<tr><td class="evolucao-mensagem-vazia" colspan="${tabelaFrequencia ? 3 : 5}">${tabelaFrequencia ? 'Nenhuma frequência encontrada para este filtro.' : 'Nenhuma avaliação encontrada para este filtro.'}</td></tr>`;
   tbody.innerHTML = linhasHtml;
   const tabelaScroll = tbody.closest('.table-scroll');
@@ -545,26 +701,12 @@ function alternarTabelaEvolucao(tipo) {
   if (!['avaliacoes', 'frequencia'].includes(tipo) || tipo === evolucaoTipoTabela) return;
   evolucaoTipoTabela = tipo;
   evolucaoPagina = 1;
-  const alunoId = document.getElementById('evolucao-aluno')?.value;
-  const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
-  const periodo = document.getElementById('evolucao-periodo')?.value || '__todos';
-  const inicio = document.getElementById('evolucao-inicio')?.value || '';
-  const fim = document.getElementById('evolucao-fim')?.value || '';
-  const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId)) && (periodo === '__todos' || String(item.periodo) === periodo) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  renderTabelaEvolucao(registros, frequencias);
+  renderTabelaEvolucao(evolucaoTabelaRegistrosVisiveis, evolucaoTabelaFrequenciasVisiveis);
 }
 
 function mudarPaginaEvolucao(direcao) {
   evolucaoPagina += direcao;
-  const alunoId = document.getElementById('evolucao-aluno')?.value;
-  const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
-  const periodo = document.getElementById('evolucao-periodo')?.value || '__todos';
-  const inicio = document.getElementById('evolucao-inicio')?.value || '';
-  const fim = document.getElementById('evolucao-fim')?.value || '';
-  const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId)) && (periodo === '__todos' || String(item.periodo) === periodo) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  renderTabelaEvolucao(registros, frequencias);
+  renderTabelaEvolucao(evolucaoTabelaRegistrosVisiveis, evolucaoTabelaFrequenciasVisiveis);
 }
 
 function gerarRelatorioEvolucao() {
@@ -575,47 +717,33 @@ function gerarRelatorioEvolucao() {
     return;
   }
 
-  const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
   const periodoSelecionado = document.getElementById('evolucao-periodo')?.value || '__todos';
+  const periodoGrafico = document.getElementById('evolucao-grafico-periodo')?.value || 'semanal';
   const inicio = document.getElementById('evolucao-inicio')?.value || '';
   const fim = document.getElementById('evolucao-fim')?.value || '';
-  const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId)
-    && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId))
-    && (periodoSelecionado === '__todos' || String(item.periodo) === periodoSelecionado)
-    && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
-  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId)
-    && (!inicio || item.data >= inicio) && (!fim || item.data <= fim));
+  const registros = evolucaoTabelaRegistrosVisiveis;
+  const frequencias = evolucaoTabelaFrequenciasVisiveis;
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
   const quesito = document.getElementById('evolucao-quesito')?.selectedOptions[0]?.textContent || 'Todos os quesitos';
   const periodoTexto = periodoSelecionado === '__todos' ? 'Todos os períodos' : periodoSelecionado === 'manha' ? 'Manhã' : 'Tarde';
-  const periodo = `${periodoTexto} | ${inicio || fim ? `${formatDateBR(inicio)} a ${formatDateBR(fim)}` : 'Todos os registros disponíveis'}`;
-  const linhasRelatorio = [
-    ...registros.map(item => ({ ...item, tipoRegistro: 'avaliacao' })),
-    ...frequencias.map(item => ({ ...item, tipoRegistro: 'frequencia' })),
-  ].sort((a, b) => String(b.data).localeCompare(String(a.data))
-    || String(b.data_hora_registro || '').localeCompare(String(a.data_hora_registro || ''))
-    || String(a.tipoRegistro).localeCompare(String(b.tipoRegistro)));
-  const tabela = linhasRelatorio.length
-    ? linhasRelatorio.map(item => {
-      if (item.tipoRegistro === 'frequencia') {
-        const presente = Number(item.presente) === 1;
-        return `<tr><td>${formatDateBR(item.data)}</td><td>Frequência</td><td>—</td><td><span class="status status-${presente ? 'feliz' : 'triste'}">${presente ? 'Presente' : 'Faltou'}</span></td><td>${escapeHtmlRelatorio(item.usuario_nome || '—')}</td></tr>`;
-      }
-      return `<tr><td>${formatDateBR(item.data)}</td><td>${escapeHtmlRelatorio(item.periodo)}</td><td>${escapeHtmlRelatorio(item.quesito)}</td><td><span class="status status-${item.avaliacao}">${escapeHtmlRelatorio({feliz:'Bom', neutro:'Neutro', triste:'Ruim'}[item.avaliacao] || item.avaliacao)}</span></td><td>${escapeHtmlRelatorio(item.observacao || '—')}</td></tr>`;
-    }).join('')
-    : '<tr><td colspan="5" class="vazio">Nenhum registro encontrado para os filtros selecionados.</td></tr>';
+  const periodoGraficoTexto = { diario: 'Diário', semanal: 'Semanal', mensal: 'Mensal', bimestral: 'Bimestral', semestral: 'Semestral', anual: 'Anual' }[periodoGrafico] || 'Semanal';
+  const periodo = `${periodoGraficoTexto} · ${periodoTexto} | ${inicio || fim ? `${formatDateBR(inicio)} a ${formatDateBR(fim)}` : 'Todos os registros disponíveis'}`;
+  const linhasEvolucao = criarLinhasDetalhamentoEvolucao(registros);
+  const tabela = linhasEvolucao.length
+    ? linhasEvolucao.map(item => `<tr><td>${escapeHtmlRelatorio(item.intervalo)}</td><td>${escapeHtmlRelatorio(item.periodoFormatado)}</td><td>${escapeHtmlRelatorio(item.quesito)}</td><td>${escapeHtmlRelatorio(item.tendencia)}</td><td>${formatDateBR(item.data)}${item.hora ? ` ${escapeHtmlRelatorio(item.hora)}` : ''} — ${item.indiceArredondado}% · ${escapeHtmlRelatorio(item.movimento)}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="vazio">Nenhuma avaliação encontrada para os filtros selecionados.</td></tr>';
   const tabelaFrequencia = frequencias.length
     ? [...frequencias].sort((a, b) => String(b.data).localeCompare(String(a.data))).map(item => `<tr><td>${formatDateBR(item.data)}</td><td>${Number(item.presente) === 1 ? 'Veio' : 'Faltou'}</td><td>${escapeHtmlRelatorio(item.usuario_nome || '—')}</td></tr>`).join('')
     : '<tr><td colspan="3" class="vazio">Nenhum registro de frequência encontrado para os filtros selecionados.</td></tr>';
   const grafico = document.getElementById('evolucao-grafico')?.outerHTML || '';
-  const tendencia = document.getElementById('evolucao-tendencia')?.textContent || 'Nenhuma tendência disponível.';
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de evolução - ${escapeHtmlRelatorio(aluno.nome)}</title><style>
-    @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#203326;margin:0;font-size:11px;line-height:1.5}header{border-bottom:4px solid #ffb000;padding:0 0 16px;margin-bottom:22px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}h1{font-size:23px;color:#075b2d;margin:0 0 4px}h2{font-size:13px;color:#075b2d;margin:24px 0 8px;border-bottom:1px solid #d8e7d5;padding-bottom:6px;text-transform:uppercase;letter-spacing:.04em}.marca{font-size:10px;color:#718074;text-align:right}.identificacao{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;background:#f1f8ef;border:1px solid #d7e8d2;border-radius:8px;padding:14px}.campo b{display:block;color:#718074;font-size:9px;text-transform:uppercase;letter-spacing:.06em}.campo span{font-weight:bold;font-size:12px}.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.indicador{border-left:3px solid #2f8f5b;background:#f8fbf7;padding:10px}.indicador b{display:block;font-size:18px;color:#075b2d}.indicador span{color:#718074;font-size:10px}.grafico{border:1px solid #d8e7d5;border-radius:8px;padding:8px;margin-top:10px}.grafico svg{width:100%;height:auto;max-height:270px}table{width:100%;border-collapse:collapse;font-size:10px}th{text-align:left;background:#075b2d;color:white;padding:8px}td{padding:8px;border-bottom:1px solid #e3ece1;vertical-align:top}tr:nth-child(even){background:#f7faf6}.status{font-weight:bold}.status-feliz{color:#18794e}.status-neutro{color:#a66d00}.status-triste{color:#b42318}.vazio{text-align:center;color:#718074;padding:20px}footer{margin-top:30px;border-top:1px solid #d8e7d5;padding-top:12px;color:#718074;font-size:10px;display:flex;justify-content:space-between}@media print{.grafico{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;break-after:auto}}
+    @page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#203326;margin:0;font-size:11px;line-height:1.5}header{border-bottom:4px solid #ffb000;padding:0 0 16px;margin-bottom:22px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}h1{font-size:23px;color:#075b2d;margin:0 0 4px}h2{font-size:13px;color:#075b2d;margin:24px 0 8px;border-bottom:1px solid #d8e7d5;padding-bottom:6px;text-transform:uppercase;letter-spacing:.04em}.marca{font-size:10px;color:#718074;text-align:right}.identificacao{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;background:#f1f8ef;border:1px solid #d7e8d2;border-radius:8px;padding:14px}.campo b{display:block;color:#718074;font-size:9px;text-transform:uppercase;letter-spacing:.06em}.campo span{font-weight:bold;font-size:12px}.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.indicador{border-left:3px solid #2f8f5b;background:#f8fbf7;padding:10px}.indicador b{display:block;font-size:18px;color:#075b2d}.indicador span{color:#718074;font-size:10px}.grafico{border:1px solid #d8e7d5;border-radius:8px;padding:8px;margin-top:10px}.grafico svg{width:100%;height:auto;max-height:270px}table{width:100%;border-collapse:collapse;font-size:10px}th{text-align:left;background:#075b2d;color:white;padding:8px}td{padding:8px;border-bottom:1px solid #e3ece1;vertical-align:top}tr:nth-child(even){background:#f7faf6}.vazio{text-align:center;color:#718074;padding:20px}footer{margin-top:30px;border-top:1px solid #d8e7d5;padding-top:12px;color:#718074;font-size:10px;display:flex;justify-content:space-between}@media print{.grafico{break-inside:avoid}table{break-inside:auto}tr{break-inside:avoid;break-after:auto}}
   </style></head><body><header><div><h1>Relatório de evolução e frequência</h1><div>Acompanhamento pedagógico, avaliações e controle de faltas</div></div><div class="marca">Sistema PCD<br>Emitido em ${formatDateBR(new Date().toISOString().slice(0,10))}</div></header>
     <section class="identificacao"><div class="campo"><b>Aluno</b><span>${escapeHtmlRelatorio(aluno.nome)}</span></div><div class="campo"><b>Matrícula</b><span>${escapeHtmlRelatorio(aluno.matricula || '—')}</span></div><div class="campo"><b>Turma</b><span>${escapeHtmlRelatorio(aluno.turma || '—')}</span></div><div class="campo"><b>Curso</b><span>${escapeHtmlRelatorio(aluno.curso || '—')}</span></div><div class="campo"><b>Quesito</b><span>${escapeHtmlRelatorio(quesito)}</span></div><div class="campo"><b>Período</b><span>${escapeHtmlRelatorio(periodo)}</span></div></section>
     <h2>Resumo do acompanhamento</h2><div class="resumo"><div class="indicador"><b>${registros.length}</b><span>avaliações de quesitos</span></div><div class="indicador"><b>${frequencias.length}</b><span>registros de frequência</span></div><div class="indicador"><b>${faltas.length}</b><span>faltas registradas</span></div></div>
-    <h2>Evolução observada</h2><div class="grafico">${grafico}</div><p><strong>Síntese:</strong> ${escapeHtmlRelatorio(tendencia)}</p>
-    <h2>Registros detalhados</h2><table><thead><tr><th>Data</th><th>Período / tipo</th><th>Quesito</th><th>Avaliação / frequência</th><th>Observação / registrado por</th></tr></thead><tbody>${tabela}</tbody></table>
+    <h2>Evolução observada</h2><div class="grafico">${grafico}</div>
+    <h2>Evolução detalhada por quesito</h2><table><thead><tr><th>Intervalo avaliado</th><th>Período</th><th>Quesito</th><th>Tendência geral</th><th>Evolução no registro</th></tr></thead><tbody>${tabela}</tbody></table>
+    <h2>Registros de frequência</h2><table><thead><tr><th>Data</th><th>Presença</th><th>Registrado por</th></tr></thead><tbody>${tabelaFrequencia}</tbody></table>
     <footer><span>Documento gerado pelo Sistema PCD</span><span>Assinatura: ______________________________</span></footer></body></html>`;
   const janela = window.open('', '_blank', 'width=960,height=760');
   if (!janela) { toast('Permita pop-ups para gerar o relatório.', 'bi-x-circle', 'danger'); return; }
@@ -1187,6 +1315,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('evolucao-aluno')?.addEventListener('change', () => { atualizarQuesitosEvolucao(); renderRelatorioEvolucao(); });
   document.getElementById('evolucao-quesito')?.addEventListener('change', renderRelatorioEvolucao);
+  document.getElementById('evolucao-grafico-periodo')?.addEventListener('change', renderRelatorioEvolucao);
   document.querySelectorAll('input[name="evolucao-periodo"]').forEach(checkbox => {
     checkbox.addEventListener('change', () => {
       const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
@@ -1206,15 +1335,18 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('avaliacao-data-selecionada')?.addEventListener('change', alterarDataAvaliacao);
 });
 
+  const escalaOperacionalDesempenho = [
+    { minimo: 0, maximo: 20, limite: 20, descricao: 'Predominância negativa', faixa: '0%–20%', cor: 'var(--escala-predominancia-negativa)' },
+    { minimo: 20, maximo: 40, limite: 40, descricao: 'Tendência negativa', faixa: '21%–40%', cor: 'var(--escala-tendencia-negativa)' },
+    { minimo: 40, maximo: 50, limite: 49.99, descricao: 'Equilíbrio com Tendência Negativa', faixa: '41%–49,99%', cor: 'var(--escala-equilibrio-negativo)' },
+    { minimo: 50, maximo: 60, limite: 60, descricao: 'Equilíbrio com Tendência Positiva', faixa: '50%–60%', cor: 'var(--escala-equilibrio-positivo)' },
+    { minimo: 60, maximo: 80, limite: 80, descricao: 'Tendência positiva', faixa: '61%–80%', cor: 'var(--escala-tendencia-positiva)' },
+    { minimo: 80, maximo: 100, limite: 100, descricao: 'Predominância positiva', faixa: '81%–100%', cor: 'var(--escala-predominancia-positiva)' },
+  ];
+
   function interpretarIndiceDesempenho(indice) {
     const arredondado = Math.round(indice * 100) / 100;
-    if (arredondado <= 20) return { descricao: 'Predominância negativa', faixa: '0%–20%' };
-    if (arredondado <= 40) return { descricao: 'Tendência negativa', faixa: '21%–40%' };
-    if (arredondado < 50) return { descricao: 'Equilíbrio com Tendência Negativa', faixa: '41%–49,99%' };
-    if (arredondado === 50) return { descricao: 'Equilíbrio', faixa: '50%' };
-    if (arredondado <= 60) return { descricao: 'Equilíbrio com Tendência Positiva', faixa: '51%–60%' };
-    if (arredondado <= 80) return { descricao: 'Tendência positiva', faixa: '61%–80%' };
-    return { descricao: 'Predominância positiva', faixa: '81%–100%' };
+    return escalaOperacionalDesempenho.find(faixa => arredondado <= faixa.limite) || escalaOperacionalDesempenho[escalaOperacionalDesempenho.length - 1];
   }
 
   function renderEvolucaoDashboard() {
@@ -1238,6 +1370,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const diasAvaliados = Number(resumo.dias_avaliados) || 0;
       const diasUteisAvaliados = Number(resumo.dias_uteis_avaliados) || 0;
       const diasUteisEsperados = Number(resumo.dias_uteis_esperados) || 0;
+      const periodosAvaliados = Number(resumo.periodos_avaliados) || 0;
       const dataReferencia = formatarData(resumo.data_fim);
       const dataInicial = formatarData(resumo.data_inicio);
       const faixaData = dataInicial === dataReferencia ? dataReferencia : `${dataInicial} a ${dataReferencia}`;
@@ -1261,30 +1394,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const quesitos = Array.isArray(resumo.quesitos) ? resumo.quesitos : [];
       const indice = Math.max(0, Math.min(100, Number(resumo.indice) || 0));
-      const mapaCores = gerarMapaCoresQuesitos(quesitos.map(item => [String(item.id), item.titulo]));
-      const percentualIndice = formatarPercentual(indice);
       const status = interpretarIndiceDesempenho(indice);
+      const temComparacaoSuficiente = diasAvaliados > 1 || (periodoSelecionado === 'diario' && periodosAvaliados >= 2);
+      const classeComparacao = temComparacaoSuficiente ? ' evolucao-dashboard-aluno--comparavel' : '';
+      const rotuloStatus = escala => `${escaparUsuario(escala.descricao)} (${escaparUsuario(escala.faixa)})`;
 
-      html += `<section class="evolucao-dashboard-aluno">
+      html += `<section class="evolucao-dashboard-aluno${classeComparacao}">
         ${cabecalho}
+        <div class="evolucao-dashboard-general">
+          <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">Índice geral</span><strong class="evolucao-dashboard-score" style="color:${status.cor}" aria-label="${rotuloStatus(status)}">${rotuloStatus(status)}</strong></div>
+          <div class="evolucao-dashboard-track evolucao-dashboard-track--general" role="img" aria-label="Índice geral: ${rotuloStatus(status)}"><span style="--evolucao-dashboard-barra:${indice}%;width:${indice}%;background:${status.cor}"></span></div>
+          <div class="evolucao-dashboard-interpretation">Média dos índices diários no período</div>
+        </div>
         ${quesitos.map(item => {
           const percentual = Math.max(0, Math.min(100, Number(item.percentual) || 0));
-          const cor = obterCorQuesito(item.id, item.titulo, mapaCores);
+          const statusQuesito = interpretarIndiceDesempenho(percentual);
+          const cor = temComparacaoSuficiente ? statusQuesito.cor : '#9ca3af';
+          const rotuloPercentual = temComparacaoSuficiente ? rotuloStatus(statusQuesito) : formatarPercentual(percentual);
+          const corPercentual = temComparacaoSuficiente ? statusQuesito.cor : '#909090';
           const peso = Number(item.peso) || 0;
           const valenciaNumero = Number(item.valencia) || 0;
           const valencia = valenciaNumero > 0 ? `+${formatarNumero(valenciaNumero)}` : formatarNumero(valenciaNumero);
           const rotuloValencia = periodoSelecionado === 'diario' ? 'Valência' : 'Valência média';
           return `<div class="evolucao-dashboard-item">
-            <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">${escaparUsuario(item.titulo)}</span><strong class="evolucao-dashboard-score" style="color:${cor}">${formatarPercentual(percentual)}</strong></div>
-            <div class="evolucao-dashboard-track"><span style="--evolucao-dashboard-barra:${percentual}%;width:${percentual}%;background:${cor}"></span></div>
+            <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">${escaparUsuario(item.titulo)}</span><strong class="evolucao-dashboard-score" style="color:${corPercentual}" aria-label="${rotuloPercentual}">${rotuloPercentual}</strong></div>
+            <div class="evolucao-dashboard-track evolucao-dashboard-track--quesito" role="img" aria-label="${escaparUsuario(item.titulo)}: ${formatarPercentual(percentual)}"><span style="--evolucao-dashboard-barra:${percentual}%;width:${percentual}%;background:${cor}"></span></div>
             <div class="evolucao-dashboard-detail">Peso: ${formatarNumero(peso)} · ${rotuloValencia}: ${valencia}</div>
           </div>`;
         }).join('')}
-        <div class="evolucao-dashboard-general">
-          <div class="evolucao-dashboard-item-top"><span class="evolucao-dashboard-item-title">Índice geral</span><strong class="evolucao-dashboard-score" style="color:var(--c2)">${percentualIndice}</strong></div>
-          <div class="evolucao-dashboard-track"><span style="--evolucao-dashboard-barra:${indice}%;width:${indice}%;background:var(--c2)"></span></div>
-          <div class="evolucao-dashboard-interpretation">${status.descricao} (${status.faixa}) · média dos índices diários no período</div>
-        </div>
       </section>`;
     });
 

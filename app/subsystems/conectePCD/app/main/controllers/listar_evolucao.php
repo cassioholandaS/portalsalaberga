@@ -17,6 +17,7 @@ function calcularEvolucaoGeral(array $avaliacoes): array
         $chave = (int) $avaliacao['aluno_id'] . '|' . $registroId;
         $registros[$chave]['aluno_id'] = (int) $avaliacao['aluno_id'];
         $registros[$chave]['data'] = $avaliacao['data'];
+        $registros[$chave]['periodo'] = strtolower(trim((string) ($avaliacao['periodo'] ?? '')));
         $registros[$chave]['respostas'][] = $avaliacao;
     }
 
@@ -45,22 +46,26 @@ function calcularEvolucaoGeral(array $avaliacoes): array
             continue;
         }
 
-        $indice = (($pontuacao / $pesoTotal) + 1) * 50;
         $chaveDia = $registro['aluno_id'] . '|' . $registro['data'];
         if (!isset($dias[$chaveDia])) {
             $dias[$chaveDia] = [
                 'aluno_id' => $registro['aluno_id'],
                 'data' => $registro['data'],
-                'indice_total' => 0,
+                'peso_obtido' => 0,
+                'peso_maximo' => 0,
                 'avaliacoes' => 0,
+                'periodos_avaliados' => [],
                 'quesitos' => [],
             ];
         }
 
-        $dias[$chaveDia]['indice_total'] += $indice;
+        if ($registro['periodo'] !== '') {
+            $dias[$chaveDia]['periodos_avaliados'][$registro['periodo']] = true;
+        }
+        $dias[$chaveDia]['peso_obtido'] += $pontuacao;
+        $dias[$chaveDia]['peso_maximo'] += $pesoTotal;
         $dias[$chaveDia]['avaliacoes']++;
         foreach ($quesitos as $quesito) {
-            $quesito['percentual'] = (($quesito['pontos'] + $quesito['peso']) / (2 * $pesoTotal)) * 100;
             $id = $quesito['id'];
             if (!isset($dias[$chaveDia]['quesitos'][$id])) {
                 $dias[$chaveDia]['quesitos'][$id] = [
@@ -69,14 +74,12 @@ function calcularEvolucaoGeral(array $avaliacoes): array
                     'peso_total' => 0,
                     'valencia_total' => 0,
                     'pontos_total' => 0,
-                    'percentual_total' => 0,
                     'avaliacoes' => 0,
                 ];
             }
             $dias[$chaveDia]['quesitos'][$id]['peso_total'] += $quesito['peso'];
             $dias[$chaveDia]['quesitos'][$id]['valencia_total'] += $quesito['valencia'];
             $dias[$chaveDia]['quesitos'][$id]['pontos_total'] += $quesito['pontos'];
-            $dias[$chaveDia]['quesitos'][$id]['percentual_total'] += $quesito['percentual'];
             $dias[$chaveDia]['quesitos'][$id]['avaliacoes']++;
         }
     }
@@ -92,15 +95,19 @@ function calcularEvolucaoGeral(array $avaliacoes): array
                 'peso' => $quesito['peso_total'] / $totalAvaliacoes,
                 'valencia' => $quesito['valencia_total'] / $totalAvaliacoes,
                 'pontos' => $quesito['pontos_total'] / $totalAvaliacoes,
-                'percentual' => $quesito['percentual_total'] / $totalAvaliacoes,
+                // Cada quesito recebe sua parcela do índice geral diário.
+                'percentual' => (($quesito['pontos_total'] + $quesito['peso_total']) / (2 * $dia['peso_maximo'])) * 100,
             ];
         }
         usort($quesitos, static fn(array $a, array $b): int => strcasecmp($a['titulo'], $b['titulo']));
+        // ID = (Peso Obtido + Peso Máximo) / (2 x Peso Máximo) x 100.
+        $indice = (($dia['peso_obtido'] + $dia['peso_maximo']) / (2 * $dia['peso_maximo'])) * 100;
         $resultado[] = [
             'aluno_id' => $dia['aluno_id'],
             'data' => $dia['data'],
-            'indice' => $dia['indice_total'] / $dia['avaliacoes'],
+            'indice' => $indice,
             'avaliacoes' => $dia['avaliacoes'],
+            'periodos_avaliados' => count($dia['periodos_avaliados']),
             'quesitos' => $quesitos,
         ];
     }
@@ -209,7 +216,7 @@ function calcularEvolucaoGeralPorPeriodo(array $dias): array
                 ];
             }
             usort($quesitosPeriodo, static fn(array $a, array $b): int => strcasecmp($a['titulo'], $b['titulo']));
-            $resultado[] = [
+            $resumo = [
                 'aluno_id' => (int) $alunoId,
                 'periodo' => $periodo,
                 'data_inicio' => $pontosPeriodo[0]['data'],
@@ -220,6 +227,10 @@ function calcularEvolucaoGeralPorPeriodo(array $dias): array
                 'indice' => $indiceTotal / count($pontosPeriodo),
                 'quesitos' => $quesitosPeriodo,
             ];
+            if ($periodo === 'diario') {
+                $resumo['periodos_avaliados'] = (int) ($pontosPeriodo[0]['periodos_avaliados'] ?? 0);
+            }
+            $resultado[] = $resumo;
         }
     }
 
