@@ -903,18 +903,19 @@
     .evolucao-relatorio-grid { display:grid; grid-template-columns:260px minmax(0,1fr); gap:18px; align-items:start; }
     .evolucao-filtros-coluna { display:flex; flex-direction:column; gap:12px; }
     .evolucao-filtros { display:grid; gap:12px; }
-    .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:22px; align-items:stretch; min-width:0; }
+    .evolucao-gerar-relatorio { grid-column:1 / -1; width:100%; justify-content:center; }
+    .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:stretch; min-width:0; }
     .evolucao-grafico-layout > div:first-child { min-width:0; }
-    .evolucao-grafico-box { display:flex; flex-direction:column; width:100%; height:400px; min-width:0; max-width:none; padding:14px 16px 8px; border:1px solid rgba(7,91,45,.16); border-radius:8px; background:#fff; }
+    .evolucao-grafico-box { display:flex; flex-direction:column; width:100%; height:360px; min-width:0; max-width:none; padding:14px 16px 8px; border:1px solid rgba(7,91,45,.16); border-radius:8px; background:#fff; }
     .evolucao-grafico-mobile-stage { min-width:0; }
     .evolucao-grafico-expandir { display:none; }
     .evolucao-grafico-titulo { color:#59675e; font-size:19px; font-weight:500; text-align:center; margin-bottom:4px; }
     html[data-theme="dark"] .evolucao-grafico-titulo { color:#f3f4f6; font-weight:600; }
     .evolucao-grafico-box svg { display:block; flex:1; width:100%; min-height:0; }
     .evolucao-grafico-eixo { color:#718077; font-size:10px; text-align:center; margin-top:2px; }
-    .evolucao-tabela-controles { display:flex; align-items:center; justify-content:flex-start; gap:12px; margin-top:16px; flex-wrap:wrap; }
+    .evolucao-tabela-controles { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; flex-wrap:wrap; }
     .evolucao-tabela-titulo { color:var(--text); font-size:13px; font-weight:700; }
-    .evolucao-tabela-alternador-wrap { display:flex; width:100%; min-width:0; margin-top:10px; }
+    .evolucao-tabela-alternador-wrap { display:flex; width:min(270px,100%); min-width:0; margin:0; }
     #page-relatorios #evolucao-tabela .evolucao-mensagem-vazia {
       padding:12px 10px !important;
       color:var(--text-muted);
@@ -932,28 +933,40 @@
     html[data-theme="dark"] .evolucao-tabela-alternador button { color:#b9c9be; }
     html[data-theme="dark"] .evolucao-tabela-alternador button.is-active { border-color:#1fae5a; background:#1fae5a; color:#fff; }
     .evolucao-grafico-legenda {
-      padding:12px 14px 10px;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+      align-items:start;
+      gap:8px 14px;
+      width:100%;
+      max-width:640px;
+      padding:10px 12px;
       border:1px solid rgba(7,91,45,0.08);
       border-radius:12px;
-      background:rgba(132, 176, 145, 0.08);
-      display:flex;
-      flex-direction:column;
-      min-height:290px;
-      justify-content:flex-start;
+      background:var(--surface2);
+      align-self:flex-start;
+      min-height:0;
     }
+    .evolucao-filtros-coluna .evolucao-grafico-legenda {
+      grid-template-columns:1fr;
+      width:100%;
+      max-width:none;
+      align-self:stretch;
+    }
+    .evolucao-legenda-quesitos,
+    .evolucao-legenda-escala { min-width:0; }
     #evolucao-legenda {
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-      margin-bottom:10px;
-      flex:0 0 auto;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:5px 8px;
+      margin-bottom:0;
+      min-width:0;
     }
     #evolucao-escala-legenda {
-      display:flex;
-      flex-direction:column;
-      gap:4px;
-      margin-bottom:8px;
-      flex:0 0 auto;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:5px 8px;
+      margin-bottom:0;
+      min-width:0;
     }
     @media (min-width:769px) {
       .content.content--avaliacao {
@@ -971,6 +984,14 @@
         min-height:0;
         align-items:stretch;
       }
+      #page-relatorios .evolucao-filtros-coluna {
+        min-height:0;
+        max-height:100%;
+        overflow-y:auto;
+        scrollbar-gutter:stable;
+      }
+      #page-relatorios .evolucao-filtros-coluna #evolucao-legenda,
+      #page-relatorios .evolucao-filtros-coluna #evolucao-escala-legenda { grid-template-columns:1fr; }
       #page-avaliacao .avaliacao-aluno-card {
         height:auto;
         align-self:start;
@@ -1073,27 +1094,29 @@
       }
       #page-relatorios .evolucao-grafico-layout {
         flex:0 0 auto;
-        grid-template-columns:minmax(0,1fr) 210px;
+        grid-template-columns:minmax(0,1fr);
         gap:12px;
       }
-      #page-relatorios .evolucao-grafico-layout > div:first-child,
-      #page-relatorios .evolucao-grafico-legenda { min-height:0; height:100%; }
-      #page-relatorios .evolucao-grafico-box { flex:0 0 400px; height:400px; }
-      #page-relatorios .evolucao-grafico-legenda { padding:10px; }
+      #page-relatorios .evolucao-grafico-layout > div:first-child { min-height:0; height:auto; }
+      #page-relatorios .evolucao-grafico-box { flex:0 0 360px; height:360px; }
+      #page-relatorios .evolucao-grafico-legenda { align-self:flex-start; width:100%; max-width:640px; min-height:0; height:auto; padding:10px; }
       #page-relatorios #evolucao-legenda { gap:5px; }
       #page-relatorios #evolucao-legenda > div { margin-bottom:0 !important; }
-      #page-relatorios .evolucao-tabela-alternador-wrap { margin-top:auto; padding-top:10px; }
+      #page-relatorios .evolucao-tabela-alternador-wrap { margin:0; padding-top:0; }
       #page-relatorios .evolucao-tabela-controles { flex:0 0 auto; margin-top:10px; }
       #page-relatorios .table-scroll { flex:1 1 0; min-height:0; overflow-x:auto; overflow-y:auto; }
-      #page-relatorios .table-scroll table { height:100%; }
+      #page-relatorios .table-scroll table { height:auto; }
       #page-relatorios .table-scroll--empty { flex:0 0 auto; }
       #page-relatorios .table-scroll--empty table { height:auto; }
       #page-relatorios .table-scroll--partial { flex:0 0 auto; }
       #page-relatorios .table-scroll--partial table { height:auto; }
-      #page-relatorios .table-scroll--partial #evolucao-tabela tr { height:54px; }
+      #page-relatorios #evolucao-tabela tr { height:44px; }
+      #page-relatorios .table-scroll--partial #evolucao-tabela tr { height:44px; }
       #page-relatorios #evolucao-tabela-cabecalho tr { height:34px; }
       #page-relatorios .table-scroll th { padding:7px 9px !important; font-size:9px !important; }
-      #page-relatorios .table-scroll td { padding:5px 9px !important; font-size:11px !important; }
+      #page-relatorios .table-scroll td { padding:3px 6px !important; font-size:10px !important; line-height:1.2; }
+      #page-relatorios #evolucao-tabela .tag { padding:2px 6px; font-size:9px; line-height:1.15; }
+      #page-relatorios #evolucao-tabela td:last-child > div { gap:4px !important; }
       #page-relatorios #evolucao-paginacao { flex:0 0 auto; margin-top:auto !important; padding-top:8px; }
       #page-relatorios #evolucao-paginacao .btn-g { min-height:32px; padding:6px 10px; font-size:11px; }
     }
@@ -1183,6 +1206,10 @@
       .evolucao-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .evolucao-grafico-layout { grid-template-columns:1fr; gap:14px; }
       .evolucao-grafico-box { max-width:none; }
+      .evolucao-grafico-legenda { grid-template-columns:1fr; max-width:none; }
+      .evolucao-tabela-alternador-wrap { width:100%; }
+      #evolucao-legenda,
+      #evolucao-escala-legenda { grid-template-columns:1fr; }
       .evolucao-grafico-titulo { font-size:16px; }
       .perfil-aluno-relatorio { display:block; height:auto !important; max-height:none; overflow:visible; }
       .perfil-aluno-relatorio > .perfil-tab-content { overflow:visible; }
@@ -2144,10 +2171,20 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           </div>
           <div><label class="lbl" for="evolucao-inicio">De</label><input id="evolucao-inicio" type="date" class="inp" max="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"></div>
           <div><label class="lbl" for="evolucao-fim">Até</label><input id="evolucao-fim" type="date" class="inp" max="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"></div>
+          <button type="button" class="btn-p evolucao-gerar-relatorio" onclick="gerarRelatorioEvolucao()" title="Gerar relatório dos filtros atuais">
+            <i class="bi bi-file-earmark-pdf"></i> Gerar relatório
+          </button>
         </div>
-        <button type="button" class="btn-p" onclick="gerarRelatorioEvolucao()" title="Gerar relatório dos filtros atuais" style="width:100%;justify-content:center">
-          <i class="bi bi-file-earmark-pdf"></i> Gerar relatório
-        </button>
+        <div class="evolucao-grafico-legenda">
+          <div class="evolucao-legenda-quesitos">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
+            <div id="evolucao-legenda"></div>
+          </div>
+          <div class="evolucao-legenda-escala">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Faixas · escala operacional</div>
+            <div id="evolucao-escala-legenda"></div>
+          </div>
+        </div>
       </div>
       <div class="card" style="padding:20px">
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
@@ -2163,7 +2200,7 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             <div class="evolucao-grafico-mobile-stage" id="evolucao-grafico-mobile-stage">
               <div class="evolucao-grafico-box">
                 <div class="evolucao-grafico-titulo">Evolução dos quesitos por período</div>
-                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">O afastamento entre pontos coincidentes é apenas visual; os percentuais reais e as cores seguem a escala operacional.</div>
+                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Cada linha acumula os resultados do quesito na janela selecionada, comparando-os com o total esperado de avaliações. A tabela abaixo mostra o percentual acumulado em cada registro.</div>
                 <svg id="evolucao-grafico" viewBox="0 0 760 320"></svg>
                 <div class="evolucao-grafico-eixo">Registros: data, hora e período</div>
               </div>
@@ -2172,21 +2209,15 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
               </button>
             </div>
           </div>
-          <div class="evolucao-grafico-legenda">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
-            <div id="evolucao-legenda"></div>
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Bolinhas · escala operacional</div>
-            <div id="evolucao-escala-legenda"></div>
-            <div class="evolucao-tabela-alternador-wrap">
-              <div class="evolucao-tabela-alternador" role="group" aria-label="Tipo de registro exibido">
-                <button type="button" class="is-active" data-evolucao-tabela-tipo="avaliacoes" aria-pressed="true" onclick="alternarTabelaEvolucao('avaliacoes')"><i class="bi bi-clipboard2-check"></i> Avaliações</button>
-                <button type="button" data-evolucao-tabela-tipo="frequencia" aria-pressed="false" onclick="alternarTabelaEvolucao('frequencia')"><i class="bi bi-calendar-check"></i> Frequência</button>
-              </div>
-            </div>
-          </div>
         </div>
         <div class="evolucao-tabela-controles">
           <div class="evolucao-tabela-titulo" id="evolucao-tabela-titulo">Evolução detalhada por quesito</div>
+          <div class="evolucao-tabela-alternador-wrap">
+            <div class="evolucao-tabela-alternador" role="group" aria-label="Tipo de registro exibido">
+              <button type="button" class="is-active" data-evolucao-tabela-tipo="avaliacoes" aria-pressed="true" onclick="alternarTabelaEvolucao('avaliacoes')"><i class="bi bi-clipboard2-check"></i> Avaliações</button>
+              <button type="button" data-evolucao-tabela-tipo="frequencia" aria-pressed="false" onclick="alternarTabelaEvolucao('frequencia')"><i class="bi bi-calendar-check"></i> Frequência</button>
+            </div>
+          </div>
         </div>
         <div class="table-scroll" style="margin-top:8px">
           <table style="width:100%;border-collapse:collapse;min-width:650px;table-layout:fixed">

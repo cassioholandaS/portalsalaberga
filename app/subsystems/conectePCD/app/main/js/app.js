@@ -64,6 +64,7 @@ let evolucaoGraficoRegistrosVisiveis = [];
 let evolucaoGraficoEstadoSuficiencia = null;
 let evolucaoTabelaRegistrosVisiveis = [];
 let evolucaoTabelaFrequenciasVisiveis = [];
+let evolucaoTabelaAvaliacoesEsperadas = 0;
 let evolucaoGraficoResizeObserver = null;
 let evolucaoGraficoResizeKey = '';
 let evolucaoPagina = 1;
@@ -336,18 +337,42 @@ function renderRelatorioEvolucao() {
   const fim = document.getElementById('evolucao-fim')?.value || '';
   const aluno = students.find(student => String(student.id) === String(alunoId));
   const resumoPeriodo = evolucaoGeralRelatorios.find(resumo => String(resumo.aluno_id) === String(alunoId) && resumo.periodo === periodoGrafico);
-  const diasAvaliados = Number(resumoPeriodo?.dias_avaliados) || 0;
-  const diasUteisAvaliados = Number(resumoPeriodo?.dias_uteis_avaliados) || 0;
-  const diasUteisEsperados = Number(resumoPeriodo?.dias_uteis_esperados) || (periodoGrafico === 'diario' ? 1 : 0);
-  const temDadosSuficientes = periodoGrafico === 'diario'
-    ? diasAvaliados >= 1
-    : diasUteisEsperados > 0 && diasUteisAvaliados >= diasUteisEsperados;
-  const inicioPeriodo = resumoPeriodo?.data_inicio || '';
-  const fimPeriodo = resumoPeriodo?.data_fim || '';
+  const datasAluno = evolucaoRegistros
+    .filter(item => String(item.aluno_id) === String(alunoId))
+    .map(item => String(item.data || ''))
+    .filter(Boolean)
+    .sort();
+  const dataDiariaSelecionada = periodoGrafico === 'diario' ? (fim || inicio) : '';
+  const fimPeriodo = dataDiariaSelecionada || resumoPeriodo?.data_fim || datasAluno[datasAluno.length - 1] || '';
+  const inicioPeriodo = calcularInicioJanelaEvolucao(periodoGrafico, fimPeriodo) || resumoPeriodo?.data_inicio || '';
   const inicioEfetivo = inicioPeriodo && inicio && inicio > inicioPeriodo ? inicio : inicioPeriodo || inicio;
   const fimEfetivo = fimPeriodo && fim && fim < fimPeriodo ? fim : fimPeriodo || fim;
   const dentroDaJanela = item => (!inicioEfetivo || item.data >= inicioEfetivo) && (!fimEfetivo || item.data <= fimEfetivo);
-  const registrosGrafico = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && (periodo === '__todos' || String(item.periodo) === periodo) && dentroDaJanela(item));
+  const registrosNaJanela = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && dentroDaJanela(item));
+  const janelaValida = Number.isFinite(converterDataEvolucaoParaUtc(inicioEfetivo))
+    && Number.isFinite(converterDataEvolucaoParaUtc(fimEfetivo))
+    && inicioEfetivo <= fimEfetivo;
+  const diasEsperadosJanela = periodoGrafico === 'diario'
+    ? (janelaValida ? 1 : 0)
+    : contarDiasUteisJanelaEvolucao(inicioEfetivo, fimEfetivo);
+  const datasAvaliadasJanela = new Set(registrosNaJanela.map(item => String(item.data || '')).filter(Boolean));
+  const datasUteisAvaliadasJanela = new Set(registrosNaJanela
+    .filter(item => {
+      const timestamp = converterDataEvolucaoParaUtc(item.data);
+      if (!Number.isFinite(timestamp)) return false;
+      const diaSemana = new Date(timestamp).getUTCDay();
+      return diaSemana !== 0 && diaSemana !== 6;
+    })
+    .map(item => String(item.data)));
+  const periodosAvaliados = new Set(registrosNaJanela
+    .map(item => String(item.periodo || '').trim().toLowerCase())
+    .filter(item => item === 'manha' || item === 'tarde')).size;
+  const diasUteisAvaliados = datasUteisAvaliadasJanela.size;
+  const temDadosSuficientes = periodoGrafico === 'diario'
+    ? datasAvaliadasJanela.size >= 1 && periodosAvaliados >= 2
+    : diasEsperadosJanela > 0 && diasUteisAvaliados >= diasEsperadosJanela;
+  const avaliacoesEsperadas = diasEsperadosJanela * (periodo === '__todos' ? 2 : 1);
+  const registrosGrafico = registrosNaJanela.filter(item => periodo === '__todos' || String(item.periodo) === periodo);
   const registros = registrosGrafico.filter(item => quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId));
   const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && dentroDaJanela(item));
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
@@ -364,11 +389,15 @@ function renderRelatorioEvolucao() {
     suficiente: temDadosSuficientes,
     periodo: periodoGrafico,
     diasUteisAvaliados,
-    diasUteisEsperados,
+    diasUteisEsperados: diasEsperadosJanela,
+    periodosAvaliados,
+    periodosEsperados: 2,
+    avaliacoesEsperadas,
   };
+  evolucaoTabelaAvaliacoesEsperadas = avaliacoesEsperadas;
   desenharGraficoEvolucao(registros, evolucaoGraficoEstadoSuficiencia);
   observarRedimensionamentoGrafico();
-  renderTabelaEvolucao(registros, frequencias);
+  renderTabelaEvolucao(registros, frequencias, avaliacoesEsperadas);
 }
 
 function observarRedimensionamentoGrafico() {
@@ -447,12 +476,87 @@ async function alternarGraficoExpandido() {
   atualizarControleGraficoExpandido();
 }
 
-function calcularIndiceNormalizadoQuesito(item) {
-  const peso = Number(item.peso);
-  const valencia = item.valencia === null || item.valencia === undefined || item.valencia === '' ? NaN : Number(item.valencia);
-  if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(valencia) || valencia < -1 || valencia > 1) return null;
-  const pontuacao = peso * valencia;
-  return Math.max(0, Math.min(100, ((pontuacao + peso) / (2 * peso)) * 100));
+function converterDataEvolucaoParaUtc(data) {
+  const correspondencia = String(data || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!correspondencia) return NaN;
+  return Date.UTC(Number(correspondencia[1]), Number(correspondencia[2]) - 1, Number(correspondencia[3]));
+}
+
+function formatarDataEvolucaoUtc(timestamp) {
+  const data = new Date(timestamp);
+  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, '0')}-${String(data.getUTCDate()).padStart(2, '0')}`;
+}
+
+function calcularInicioJanelaEvolucao(periodo, dataFim) {
+  const timestampFim = converterDataEvolucaoParaUtc(dataFim);
+  if (!Number.isFinite(timestampFim)) return '';
+  const data = new Date(timestampFim);
+  if (periodo === 'diario') return formatarDataEvolucaoUtc(timestampFim);
+  if (periodo === 'semanal') {
+    data.setUTCDate(data.getUTCDate() - 6);
+    return formatarDataEvolucaoUtc(data.getTime());
+  }
+  const meses = { mensal: 1, bimestral: 2, semestral: 6, anual: 12 }[periodo];
+  if (!meses) return '';
+  const indiceMes = data.getUTCFullYear() * 12 + data.getUTCMonth() - meses;
+  const ano = Math.floor(indiceMes / 12);
+  const mes = ((indiceMes % 12) + 12) % 12;
+  const ultimoDiaMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  return formatarDataEvolucaoUtc(Date.UTC(ano, mes, Math.min(data.getUTCDate(), ultimoDiaMes)));
+}
+
+function contarDiasUteisJanelaEvolucao(inicio, fim) {
+  const timestampInicio = converterDataEvolucaoParaUtc(inicio);
+  const timestampFim = converterDataEvolucaoParaUtc(fim);
+  if (!Number.isFinite(timestampInicio) || !Number.isFinite(timestampFim) || timestampInicio > timestampFim) return 0;
+  let diasUteis = 0;
+  for (let timestamp = timestampInicio; timestamp <= timestampFim; timestamp += 86400000) {
+    const diaSemana = new Date(timestamp).getUTCDay();
+    if (diaSemana !== 0 && diaSemana !== 6) diasUteis++;
+  }
+  return diasUteis;
+}
+
+function chaveRegistroEvolucao(item) {
+  return String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
+}
+
+function chaveIndiceQuesitoEvolucao(item) {
+  return `${String(item.quesito_id)}|${chaveRegistroEvolucao(item)}`;
+}
+
+function formatarPercentualEvolucao(valor) {
+  return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas) {
+  const grupos = new Map();
+  registros.forEach(item => {
+    const peso = Number(item.peso);
+    const valencia = item.valencia === null || item.valencia === undefined || item.valencia === '' ? NaN : Number(item.valencia);
+    if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(valencia) || valencia < -1 || valencia > 1) return;
+    const id = String(item.quesito_id);
+    if (!grupos.has(id)) grupos.set(id, []);
+    grupos.get(id).push({ item, peso, valencia });
+  });
+
+  const indices = new Map();
+  grupos.forEach(respostas => {
+    respostas.sort((a, b) => String(a.item.data).localeCompare(String(b.item.data))
+      || String(a.item.data_hora_registro || '').localeCompare(String(b.item.data_hora_registro || ''))
+      || String(a.item.periodo).localeCompare(String(b.item.periodo)));
+    const pesoMedio = respostas.reduce((total, resposta) => total + resposta.peso, 0) / respostas.length;
+    const pontuacaoMaxima = Number(avaliacoesEsperadas) * pesoMedio;
+    if (!Number.isFinite(pontuacaoMaxima) || pontuacaoMaxima <= 0) return;
+    let pontuacaoAcumulada = 0;
+    respostas.forEach(({ item, peso, valencia }) => {
+      pontuacaoAcumulada += peso * valencia;
+      const percentual = ((pontuacaoAcumulada + pontuacaoMaxima) / (2 * pontuacaoMaxima)) * 100;
+      const indice = Math.round(Math.max(0, Math.min(100, percentual)) * 100) / 100;
+      indices.set(chaveIndiceQuesitoEvolucao(item), indice);
+    });
+  });
+  return indices;
 }
 
 function desenharGraficoEvolucao(registros, suficiencia = null) {
@@ -479,9 +583,11 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
   legendaEscala.innerHTML = escalaOperacionalDesempenho.map(faixa => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:9px;line-height:1.15"><span style="display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-top:1px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('');
   if (suficiencia && !suficiencia.suficiente) {
     const mensagem = 'O período selecionado não possui avaliações suficientes para exibir o gráfico.';
-    const detalhe = suficiencia.diasUteisEsperados > 0
-      ? `São necessárias avaliações em todos os ${suficiencia.diasUteisEsperados} dias úteis do período; encontrados ${suficiencia.diasUteisAvaliados}.`
-      : 'Registre avaliações nos dias úteis do período selecionado.';
+    const detalhe = suficiencia.periodo === 'diario'
+      ? `São necessárias avaliações nos períodos da manhã e da tarde; encontrados ${suficiencia.periodosAvaliados} de ${suficiencia.periodosEsperados}.`
+      : suficiencia.diasUteisEsperados > 0
+        ? `São necessárias avaliações em todos os ${suficiencia.diasUteisEsperados} dias úteis do período; encontrados ${suficiencia.diasUteisAvaliados}.`
+        : 'Registre avaliações nos dias úteis do período selecionado.';
     svg.innerHTML = `<text x="${W / 2}" y="${H / 2 - 8}" text-anchor="middle" fill="#718077" font-size="12"><tspan x="${W / 2}">${escapeEvolucao(mensagem)}</tspan><tspan x="${W / 2}" dy="20" font-size="10">${escapeEvolucao(detalhe)}</tspan></text>`;
     return;
   }
@@ -506,6 +612,7 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
   const eventos = [...eventosMap.values()]
     .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
   const indiceEvento = new Map(eventos.map((evento, index) => [evento.chave, index]));
+  const indicesAcumulados = calcularIndicesAcumuladosQuesitos(registros, suficiencia?.avaliacoesEsperadas);
   const series = quesitos.map(([id, titulo]) => ({
     id,
     titulo,
@@ -513,9 +620,9 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
     pontos: registros
       .filter(item => String(item.quesito_id) === id)
       .map(item => {
-        const indice = calcularIndiceNormalizadoQuesito(item);
-        if (indice === null) return null;
-        const eventoIndex = indiceEvento.get(String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`));
+        const indice = indicesAcumulados.get(chaveIndiceQuesitoEvolucao(item));
+        if (indice === undefined) return null;
+        const eventoIndex = indiceEvento.get(chaveRegistroEvolucao(item));
         return eventoIndex === undefined ? null : { item, eventoIndex, indice };
       })
       .filter(Boolean)
@@ -560,7 +667,7 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
     const ids = pontosNoMesmoNivel.get(`${ponto.eventoIndex}|${Math.round(ponto.indice)}`) || [];
     if (ids.length <= 1) return ponto.indice;
     const posicaoSerie = ids.indexOf(serie.id);
-    const passo = Math.min(1.5, 6 / (ids.length - 1));
+    const passo = Math.min(4, 18 / (ids.length - 1));
     const percentualArredondado = Math.round(ponto.indice);
     const posicaoVisual = percentualArredondado <= 5
       ? ponto.indice + posicaoSerie * passo
@@ -574,27 +681,28 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
     if (coordenadas.length === 1) {
       const ponto = serie.pontos[0];
       const x = posicaoEvento(ponto.eventoIndex);
-      parts += `<line x1="${x - 8}" y1="${y(yVisual(serie, ponto))}" x2="${x + 8}" y2="${y(yVisual(serie, ponto))}" stroke="${serie.cor}" stroke-width="3" stroke-linecap="round"/>`;
+      parts += `<line x1="${x - 8}" y1="${y(yVisual(serie, ponto))}" x2="${x + 8}" y2="${y(yVisual(serie, ponto))}" stroke="${serie.cor}" stroke-width="1" stroke-linecap="round"/>`;
     } else {
-      parts += `<polyline points="${coordenadas.join(' ')}" fill="none" stroke="${serie.cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      parts += `<polyline points="${coordenadas.join(' ')}" fill="none" stroke="${serie.cor}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     serie.pontos.forEach(ponto => {
       const status = interpretarIndiceDesempenho(ponto.indice);
       const titulo = `${escapeEvolucao(serie.titulo)} · ${ponto.item.data} ${horaFormatada(ponto.item.data_hora_registro)} · ${periodoFormatado(ponto.item.periodo)}: ${ponto.indice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% · ${status.descricao} (${status.faixa})`;
-      parts += `<circle cx="${posicaoEvento(ponto.eventoIndex)}" cy="${y(yVisual(serie, ponto))}" r="4.5" fill="${status.cor}" stroke="#fff" stroke-width="1.5"><title>${titulo}</title></circle>`;
+      parts += `<circle cx="${posicaoEvento(ponto.eventoIndex)}" cy="${y(yVisual(serie, ponto))}" r="7" fill="transparent" stroke="none"><title>${titulo}</title></circle>`;
     });
   });
   svg.innerHTML = parts;
 }
 
-function criarLinhasDetalhamentoEvolucao(registros) {
+function criarLinhasDetalhamentoEvolucao(registros, avaliacoesEsperadas) {
   const grupos = new Map();
+  const indicesAcumulados = calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas);
   registros.forEach(item => {
-    const indice = calcularIndiceNormalizadoQuesito(item);
-    if (indice === null) return;
+    const indice = indicesAcumulados.get(chaveIndiceQuesitoEvolucao(item));
+    if (indice === undefined) return;
     const id = String(item.quesito_id);
     if (!grupos.has(id)) grupos.set(id, { id, titulo: item.quesito, registros: [] });
-    grupos.get(id).registros.push({ ...item, indice, indiceArredondado: Math.round(indice) });
+    grupos.get(id).registros.push({ ...item, indice });
   });
 
   return [...grupos.values()]
@@ -603,8 +711,8 @@ function criarLinhasDetalhamentoEvolucao(registros) {
       const ordenados = grupo.registros.sort((a, b) => String(a.data).localeCompare(String(b.data))
         || String(a.data_hora_registro || '').localeCompare(String(b.data_hora_registro || ''))
         || String(a.periodo).localeCompare(String(b.periodo)));
-      const primeiro = ordenados[0].indiceArredondado;
-      const ultimo = ordenados[ordenados.length - 1].indiceArredondado;
+      const primeiro = ordenados[0].indice;
+      const ultimo = ordenados[ordenados.length - 1].indice;
       const tendencia = ordenados.length < 2
         ? 'Sem histórico comparável'
         : ultimo > primeiro
@@ -619,14 +727,14 @@ function criarLinhasDetalhamentoEvolucao(registros) {
         : `${formatDateBR(dataInicial)} – ${formatDateBR(dataFinal)}`;
 
       return ordenados.map((item, index) => {
-        const anterior = index > 0 ? ordenados[index - 1].indiceArredondado : null;
-        const variacao = anterior === null ? null : item.indiceArredondado - anterior;
+        const anterior = index > 0 ? ordenados[index - 1].indice : null;
+        const variacao = anterior === null ? null : Math.round((item.indice - anterior) * 100) / 100;
         const movimento = variacao === null
           ? 'Registro inicial'
           : variacao > 0
-            ? `Crescimento +${variacao} p.p.`
+            ? `Crescimento +${formatarPercentualEvolucao(variacao)} p.p.`
             : variacao < 0
-              ? `Decrescimento ${variacao} p.p.`
+              ? `Decrescimento ${formatarPercentualEvolucao(variacao)} p.p.`
               : 'Sem variação';
         const hora = String(item.data_hora_registro || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/)?.[1] || '';
         return {
@@ -642,7 +750,7 @@ function criarLinhasDetalhamentoEvolucao(registros) {
     });
 }
 
-function renderTabelaEvolucao(registros, frequencias = []) {
+function renderTabelaEvolucao(registros, frequencias = [], avaliacoesEsperadas = evolucaoTabelaAvaliacoesEsperadas) {
   const tbody = document.getElementById('evolucao-tabela');
   if (!tbody) return;
   const scrollContainer = tbody.closest('.table-scroll');
@@ -655,7 +763,7 @@ function renderTabelaEvolucao(registros, frequencias = []) {
     ? frequencias.map(item => ({ ...item, tipoRegistro: 'frequencia' }))
       .sort((a, b) => String(b.data).localeCompare(String(a.data))
         || String(b.data_hora_registro || '').localeCompare(String(a.data_hora_registro || '')))
-    : criarLinhasDetalhamentoEvolucao(registros));
+    : criarLinhasDetalhamentoEvolucao(registros, avaliacoesEsperadas));
   if (titulo) titulo.textContent = tabelaFrequencia ? 'Registros de frequência' : 'Evolução detalhada por quesito';
   if (colunas) {
     const larguras = tabelaFrequencia ? ['24%', '35%', '41%'] : ['22%', '10%', '20%', '18%', '30%'];
@@ -684,7 +792,7 @@ function renderTabelaEvolucao(registros, frequencias = []) {
     const classeTendencia = item.tendencia === 'Crescimento líquido' ? 't-ok' : item.tendencia === 'Decrescimento líquido' ? 't-danger' : 't-tea';
     const classeMovimento = item.variacao > 0 ? 't-ok' : item.variacao < 0 ? 't-danger' : 't-tea';
     const hora = item.hora ? ` ${escapeEvolucao(item.hora)}` : '';
-    const evolucao = `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span>${escapeEvolucao(formatDateBR(item.data) + hora)}</span><strong>${item.indiceArredondado}%</strong><span class="tag ${classeMovimento}">${escapeEvolucao(item.movimento)}</span></div>`;
+    const evolucao = `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span>${escapeEvolucao(formatDateBR(item.data) + hora)}</span><strong>${formatarPercentualEvolucao(item.indice)}%</strong><span class="tag ${classeMovimento}">${escapeEvolucao(item.movimento)}</span></div>`;
     return `<tr><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.intervalo)}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.periodoFormatado)}</td><td style="padding:10px;border-bottom:1px solid var(--border)">${escapeEvolucao(item.quesito)}</td><td style="padding:10px;border-bottom:1px solid var(--border)"><span class="tag ${classeTendencia}">${escapeEvolucao(item.tendencia)}</span></td><td style="padding:10px;border-bottom:1px solid var(--border)">${evolucao}</td></tr>`;
   }).join('') : `<tr><td class="evolucao-mensagem-vazia" colspan="${tabelaFrequencia ? 3 : 5}">${tabelaFrequencia ? 'Nenhuma frequência encontrada para este filtro.' : 'Nenhuma avaliação encontrada para este filtro.'}</td></tr>`;
   tbody.innerHTML = linhasHtml;
@@ -728,9 +836,9 @@ function gerarRelatorioEvolucao() {
   const periodoTexto = periodoSelecionado === '__todos' ? 'Todos os períodos' : periodoSelecionado === 'manha' ? 'Manhã' : 'Tarde';
   const periodoGraficoTexto = { diario: 'Diário', semanal: 'Semanal', mensal: 'Mensal', bimestral: 'Bimestral', semestral: 'Semestral', anual: 'Anual' }[periodoGrafico] || 'Semanal';
   const periodo = `${periodoGraficoTexto} · ${periodoTexto} | ${inicio || fim ? `${formatDateBR(inicio)} a ${formatDateBR(fim)}` : 'Todos os registros disponíveis'}`;
-  const linhasEvolucao = criarLinhasDetalhamentoEvolucao(registros);
+  const linhasEvolucao = criarLinhasDetalhamentoEvolucao(registros, evolucaoTabelaAvaliacoesEsperadas);
   const tabela = linhasEvolucao.length
-    ? linhasEvolucao.map(item => `<tr><td>${escapeHtmlRelatorio(item.intervalo)}</td><td>${escapeHtmlRelatorio(item.periodoFormatado)}</td><td>${escapeHtmlRelatorio(item.quesito)}</td><td>${escapeHtmlRelatorio(item.tendencia)}</td><td>${formatDateBR(item.data)}${item.hora ? ` ${escapeHtmlRelatorio(item.hora)}` : ''} — ${item.indiceArredondado}% · ${escapeHtmlRelatorio(item.movimento)}</td></tr>`).join('')
+    ? linhasEvolucao.map(item => `<tr><td>${escapeHtmlRelatorio(item.intervalo)}</td><td>${escapeHtmlRelatorio(item.periodoFormatado)}</td><td>${escapeHtmlRelatorio(item.quesito)}</td><td>${escapeHtmlRelatorio(item.tendencia)}</td><td>${formatDateBR(item.data)}${item.hora ? ` ${escapeHtmlRelatorio(item.hora)}` : ''} — ${formatarPercentualEvolucao(item.indice)}% · ${escapeHtmlRelatorio(item.movimento)}</td></tr>`).join('')
     : '<tr><td colspan="5" class="vazio">Nenhuma avaliação encontrada para os filtros selecionados.</td></tr>';
   const tabelaFrequencia = frequencias.length
     ? [...frequencias].sort((a, b) => String(b.data).localeCompare(String(a.data))).map(item => `<tr><td>${formatDateBR(item.data)}</td><td>${Number(item.presente) === 1 ? 'Veio' : 'Faltou'}</td><td>${escapeHtmlRelatorio(item.usuario_nome || '—')}</td></tr>`).join('')

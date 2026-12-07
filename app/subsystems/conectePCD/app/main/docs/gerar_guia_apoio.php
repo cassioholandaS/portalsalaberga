@@ -227,13 +227,13 @@ $paginas = [
     [
         'titulo' => 'Relatório de evolução',
         'imagem' => '07-relatorio-evolucao.png',
-        'marcadores' => [[1, 495, 140], [2, 507, 535], [3, 780, 180], [4, 1110, 555], [5, 1100, 680]],
+        'marcadores' => [[1, 495, 140], [2, 507, 535], [3, 780, 180], [4, 425, 620], [5, 1100, 680]],
         'itens' => [
             ['Filtros', 'O aluno acompanhado é fixo. Escolha o quesito e a janela (diária, semanal, mensal, bimestral, semestral ou anual), o período do dia e as datas.'],
-            ['Gerar relatório', 'Abre uma versão para impressão com os filtros selecionados; escolha Salvar como PDF no navegador para exportá-la.'],
-            ['Gráfico', '“Todos” mostra todas as linhas; um quesito isola sua série. Ruim/Triste = 0%, Neutro = 50% e Bom/Feliz = 100%. O eixo marca intervalos de 10%; quando percentuais coincidem, os pontos são afastados apenas visualmente. Cores e valores reais continuam seguindo a escala operacional.'],
-            ['Legenda e tipo de registro', 'A legenda identifica os quesitos e as faixas da escala operacional. Alterne a tabela entre avaliações e frequência.'],
-            ['Evolução detalhada', 'A tabela informa o intervalo de datas avaliado por quesito, o período e a tendência líquida entre o primeiro e o último registro. A evolução mostra o percentual e a variação em pontos percentuais desde o registro anterior.']
+            ['Gerar relatório', 'Use o botão ao final do cartão de filtros para abrir a versão de impressão e escolha Salvar como PDF no navegador.'],
+            ['Gráfico', '“Todos” mostra todas as linhas; um quesito isola sua série. Cada ponto mostra o índice acumulado do quesito na janela selecionada, calculado pela soma de peso × valência e normalizado pelo máximo esperado de avaliações (dias úteis × períodos selecionados × peso). A valência isolada corresponde a 0%, 50% ou 100%; o acumulado pode variar gradualmente. O eixo marca intervalos de 10%.'],
+            ['Legenda e tipo de registro', 'A legenda fica na coluna esquerda, logo abaixo dos filtros. Os botões Avaliações/Frequência ficam junto ao título da tabela detalhada.'],
+            ['Evolução detalhada', 'A tabela informa o intervalo de datas avaliado por quesito, o período e a tendência líquida entre o primeiro e o último registro. Cada percentual é acumulado na janela do gráfico e a evolução mostra a variação em pontos percentuais desde o registro anterior.']
         ],
         'nota' => 'Semanalmente ou em janelas maiores, o gráfico exige avaliações em todos os dias úteis do intervalo; fins de semana são ignorados e feriados não são descontados. Se faltarem dias, a área do gráfico informa a insuficiência. A captura usa dados fictícios do aluno demonstrativo.'
     ],
