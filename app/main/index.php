@@ -675,6 +675,10 @@
         .ghibli-mobile-menu {
             background: linear-gradient(135deg, rgba(248, 248, 248, 0.98) 0%, rgba(164, 195, 162, 0.98) 100%);
             backdrop-filter: blur(15px);
+            max-height: calc(100vh - 72px);
+            max-height: calc(100dvh - 72px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         /* Efeitos especiais */
@@ -1356,6 +1360,18 @@
                             <a href="../main/views/autenticacao/login_sesmated.php" 
                                class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
                                 <i class="fas fa-user-plus mr-3"></i>Login sesmated
+                            </a>
+                            <a href="https://crede1.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 01
+                            </a>
+                            <a href="https://crede9.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 09
+                            </a>
+                            <a href="https://crede13.salaberga.com/app/subsystems/gerenciador_escolas/index.php"
+                               class="block text-ghibli-forest hover:text-ghibli-coral transition-all duration-300 font-ghibli">
+                                <i class="fa-solid fa-building mr-3"></i>Crede 13
                             </a>
                         </div>
                     </div>

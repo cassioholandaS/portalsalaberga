@@ -120,8 +120,16 @@ class select_model extends connect
                     LEFT JOIN saida_estagio s
                         ON s.id_aluno = a.id_aluno
                        AND DATE(s.dae) = :data_saida
-                    WHERE a.id_turma IN (9, 10, 11, 12)
+                    WHERE t.ano IN ('1 ano', '2 ano', '3 ano')
                       AND s.id_saida IS NULL";
+            $sql .= " AND NOT EXISTS (
+                          SELECT 1
+                          FROM restricao_turma rt
+                          INNER JOIN restricao r ON r.id_restricao = rt.id_restricao
+                          WHERE rt.id_turma = a.id_turma
+                            AND r.tipo_registro = 'presenca_estagio'
+                            AND r.ativo = 1
+                      )";
             $parametros = ['data_saida' => $data];
             if ($idTurma !== null) {
                 $sql .= ' AND a.id_turma = :id_turma';
@@ -199,6 +207,7 @@ class select_model extends connect
                  AND DATE(s.dae) = CURDATE()
                  WHERE a.id_turma = 9 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->query($queryStr);
         return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -212,6 +221,7 @@ class select_model extends connect
                  AND DATE(s.dae) = CURDATE()
                  WHERE a.id_turma = 10 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->query($queryStr);
         return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -225,6 +235,7 @@ class select_model extends connect
                  AND DATE(s.dae) = CURDATE()
                  WHERE a.id_turma = 11 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->query($queryStr);
         return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -238,6 +249,7 @@ class select_model extends connect
                  AND DATE(s.dae) = CURDATE()
                  WHERE a.id_turma = 12 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->query($queryStr);
         return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -292,6 +304,7 @@ class select_model extends connect
                  AND DATE(s.dae) = :data
                  WHERE a.id_turma = 9 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->prepare($queryStr);
         $query->execute(['data' => $data]);
@@ -306,6 +319,7 @@ class select_model extends connect
                  AND DATE(s.dae) = :data
                  WHERE a.id_turma = 10 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->prepare($queryStr);
         $query->execute(['data' => $data]);
@@ -320,6 +334,7 @@ class select_model extends connect
                  AND DATE(s.dae) = :data
                  WHERE a.id_turma = 11 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->prepare($queryStr);
         $query->execute(['data' => $data]);
@@ -334,6 +349,7 @@ class select_model extends connect
                  AND DATE(s.dae) = :data
                  WHERE a.id_turma = 12 
                  AND s.id_aluno IS NULL
+                 AND NOT EXISTS (SELECT 1 FROM restricao_turma rt INNER JOIN restricao r ON r.id_restricao = rt.id_restricao WHERE rt.id_turma = a.id_turma AND r.tipo_registro = 'presenca_estagio' AND r.ativo = 1)
                  ORDER BY a.nome ASC";
         $query = $this->connect->prepare($queryStr);
         $query->execute(['data' => $data]);

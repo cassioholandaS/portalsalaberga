@@ -53,7 +53,14 @@ class RestrictionModel extends connect
 
     public function salvarRestricao($id, $nome, $tipoRegistro, $modo, $horaInicio, $horaFim)
     {
-        $tiposValidos = ['entrada', 'saida', 'estagio', 'todos'];
+        $presencaAutomatica = $tipoRegistro === 'presenca_estagio';
+        if ($presencaAutomatica) {
+            $modo = 'bloquear';
+            $horaInicio = '00:00';
+            $horaFim = '23:59';
+        }
+
+        $tiposValidos = ['entrada', 'saida', 'estagio', 'todos', 'presenca_estagio'];
         $modosValidos = ['bloquear', 'permitir'];
         $nomeValido = is_string($nome);
         $quantidadeCaracteres = $nomeValido

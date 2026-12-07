@@ -38,7 +38,7 @@ $restrictionStatus = is_string($_GET['restriction_status'] ?? null) ? $_GET['res
     <header class="restriction-heading">
         <div>
             <h1>Restrições</h1>
-            <p>Configure regras de horário e aplique-as às turmas.</p>
+            <p>Configure regras de horário ou presença automática e aplique-as às turmas.</p>
         </div>
     </header>
 
@@ -74,16 +74,17 @@ $restrictionStatus = is_string($_GET['restriction_status'] ?? null) ? $_GET['res
                             <option value="entrada">Entrada</option>
                             <option value="saida">Saídas Antecipadas</option>
                             <option value="estagio">Saída para estágio</option>
+                            <option value="presenca_estagio">Presença automática na apuração de estágio</option>
                         </select>
                     </div>
-                    <div class="restriction-field">
+                    <div class="restriction-field" data-restriction-time-setting>
                         <label for="restriction-mode">Comportamento <span aria-hidden="true">*</span></label>
                         <select id="restriction-mode" name="modo" required>
                             <option value="bloquear">Bloquear no intervalo</option>
                             <option value="permitir">Permitir somente no intervalo</option>
                         </select>
                     </div>
-                    <div class="restriction-time-grid">
+                    <div class="restriction-time-grid" data-restriction-time-setting>
                         <div class="restriction-field">
                             <label for="restriction-start">Início do intervalo <span aria-hidden="true">*</span></label>
                             <input type="time" id="restriction-start" name="hora_inicio" required>
@@ -111,14 +112,14 @@ $restrictionStatus = is_string($_GET['restriction_status'] ?? null) ? $_GET['res
                         <?php } ?>
                         <?php foreach ($restrictionList as $restriction) {
                             $restrictionId = (int) $restriction['id_restricao'];
-                            $restrictionTypeLabels = ['todos' => 'Todos os registros', 'entrada' => 'Entrada', 'saida' => 'Saídas Antecipadas', 'estagio' => 'Saída para estágio'];
+                            $restrictionTypeLabels = ['todos' => 'Todos os registros', 'entrada' => 'Entrada', 'saida' => 'Saídas Antecipadas', 'estagio' => 'Saída para estágio', 'presenca_estagio' => 'Presença automática na apuração de estágio'];
                             $restrictionModeLabel = $restriction['modo'] === 'permitir' ? 'Permitir somente no intervalo' : 'Bloquear no intervalo';
                         ?>
                             <article class="restriction-card">
                                 <div class="restriction-card-head">
                                     <div>
                                         <h3><?= htmlspecialchars($restriction['nome'], ENT_QUOTES, 'UTF-8') ?></h3>
-                                        <p><?= htmlspecialchars($restrictionTypeLabels[$restriction['tipo_registro']] ?? 'Todos os registros', ENT_QUOTES, 'UTF-8') ?> · <?= htmlspecialchars($restrictionModeLabel, ENT_QUOTES, 'UTF-8') ?><br><?= htmlspecialchars(substr($restriction['hora_inicio'], 0, 5), ENT_QUOTES, 'UTF-8') ?>–<?= htmlspecialchars(substr($restriction['hora_fim'], 0, 5), ENT_QUOTES, 'UTF-8') ?></p>
+                                        <p><?= htmlspecialchars($restrictionTypeLabels[$restriction['tipo_registro']] ?? 'Todos os registros', ENT_QUOTES, 'UTF-8') ?><?= $restriction['tipo_registro'] === 'presenca_estagio' ? ' · Não cria registro de crachá' : ' · ' . htmlspecialchars($restrictionModeLabel, ENT_QUOTES, 'UTF-8') . '<br>' . htmlspecialchars(substr($restriction['hora_inicio'], 0, 5), ENT_QUOTES, 'UTF-8') . '–' . htmlspecialchars(substr($restriction['hora_fim'], 0, 5), ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
                                     <div class="restriction-card-actions">
                                         <button class="restriction-edit" type="button" data-restriction-edit data-id="<?= $restrictionId ?>" data-name="<?= htmlspecialchars($restriction['nome'], ENT_QUOTES, 'UTF-8') ?>" data-type="<?= htmlspecialchars($restriction['tipo_registro'], ENT_QUOTES, 'UTF-8') ?>" data-mode="<?= htmlspecialchars($restriction['modo'], ENT_QUOTES, 'UTF-8') ?>" data-start="<?= htmlspecialchars(substr($restriction['hora_inicio'], 0, 5), ENT_QUOTES, 'UTF-8') ?>" data-end="<?= htmlspecialchars(substr($restriction['hora_fim'], 0, 5), ENT_QUOTES, 'UTF-8') ?>">Editar</button>
@@ -267,10 +268,25 @@ $restrictionStatus = is_string($_GET['restriction_status'] ?? null) ? $_GET['res
     const form = document.getElementById('restriction-form');
     const resetButton = document.getElementById('restriction-reset');
     const formTitle = document.getElementById('restriction-form-title');
+    const typeSelect = form.elements.tipo_registro;
+    const timeSettings = Array.from(form.querySelectorAll('[data-restriction-time-setting]'));
+    const updateTimeSettings = () => {
+        const automaticPresence = typeSelect.value === 'presenca_estagio';
+        timeSettings.forEach((setting) => {
+            setting.hidden = automaticPresence;
+            setting.querySelectorAll('input, select').forEach((input) => {
+                input.disabled = automaticPresence;
+                input.required = !automaticPresence;
+            });
+        });
+    };
+    typeSelect.addEventListener('change', updateTimeSettings);
+    updateTimeSettings();
     section.querySelectorAll('[data-restriction-edit]').forEach((button) => button.addEventListener('click', () => {
         form.elements.id_restricao.value = button.dataset.id;
         form.elements.nome.value = button.dataset.name;
         form.elements.tipo_registro.value = button.dataset.type;
+        updateTimeSettings();
         form.elements.modo.value = button.dataset.mode;
         form.elements.hora_inicio.value = button.dataset.start;
         form.elements.hora_fim.value = button.dataset.end;
@@ -319,6 +335,7 @@ $restrictionStatus = is_string($_GET['restriction_status'] ?? null) ? $_GET['res
         form.elements.id_restricao.value = '';
         formTitle.textContent = 'Criar restrição';
         resetButton.hidden = true;
+        updateTimeSettings();
     }, 0));
 })();
 </script>

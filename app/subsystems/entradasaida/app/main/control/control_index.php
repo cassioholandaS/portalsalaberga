@@ -230,7 +230,7 @@ if (in_array($_POST['acao'] ?? '', ['preparar_saida_estagio_qr', 'registrar_said
         $idTurma = null;
         if (isset($_POST['id_turma']) && $_POST['id_turma'] !== '') {
             $idTurma = filter_var($_POST['id_turma'], FILTER_VALIDATE_INT);
-            if (!$idTurma || !in_array($idTurma, [9, 10, 11, 12], true)) {
+            if (!$idTurma || $idTurma < 1) {
                 responderJson(['success' => false, 'message' => 'Selecione uma turma válida.'], 400);
             }
         }
