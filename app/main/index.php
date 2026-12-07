@@ -838,12 +838,29 @@
 
         .events-grid > .card-enhanced {
             min-width: 0;
+            min-height: 314px;
             padding: 18px;
+            justify-content: flex-start;
+        }
+
+        .events-grid > .card-enhanced > .flex.items-center:first-child {
+            min-height: 128px;
+            align-items: flex-start;
+        }
+
+        .events-grid > .card-enhanced > .flex.items-center:first-child > div:last-child {
+            min-width: 0;
+            flex: 1;
         }
 
         .events-grid .card-enhanced h3 {
             font-size: 1.125rem;
             line-height: 1.35;
+            min-height: 2.7em;
+        }
+
+        .events-grid > .card-enhanced > p {
+            flex: 1 0 auto;
         }
 
         .events-grid .card-enhanced .flex.items-center > div:first-child {
@@ -859,6 +876,8 @@
 
         .events-grid .card-enhanced .btn-primary {
             width: 100%;
+            min-height: 44px;
+            margin-top: auto;
             justify-content: center;
         }
 
