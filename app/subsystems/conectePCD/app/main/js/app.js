@@ -395,14 +395,31 @@ function renderRelatorioEvolucao() {
     avaliacoesEsperadas,
   };
   evolucaoTabelaAvaliacoesEsperadas = avaliacoesEsperadas;
+  const viewportGrafico = document.getElementById('evolucao-grafico-viewport');
+  if (viewportGrafico) viewportGrafico.scrollLeft = 0;
   desenharGraficoEvolucao(registros, evolucaoGraficoEstadoSuficiencia);
   observarRedimensionamentoGrafico();
   renderTabelaEvolucao(registros, frequencias, avaliacoesEsperadas);
 }
 
+function atualizarFiltrosPeriodoEvolucao() {
+  const diario = document.getElementById('evolucao-grafico-periodo')?.value === 'diario';
+  const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
+  periodos.forEach(opcao => {
+    if (diario) opcao.checked = true;
+    opcao.disabled = diario;
+    opcao.closest('label')?.classList.toggle('is-disabled', diario);
+  });
+  const selecionados = periodos.filter(opcao => opcao.checked);
+  const hiddenPeriodo = document.getElementById('evolucao-periodo');
+  if (hiddenPeriodo) {
+    hiddenPeriodo.value = selecionados.length === periodos.length ? '__todos' : selecionados[0]?.value || '__todos';
+  }
+}
+
 function observarRedimensionamentoGrafico() {
-  const svg = document.getElementById('evolucao-grafico');
-  if (!svg || evolucaoGraficoResizeObserver || typeof ResizeObserver === 'undefined') return;
+  const viewport = document.getElementById('evolucao-grafico-viewport');
+  if (!viewport || evolucaoGraficoResizeObserver || typeof ResizeObserver === 'undefined') return;
 
   evolucaoGraficoResizeObserver = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect;
@@ -411,7 +428,7 @@ function observarRedimensionamentoGrafico() {
     evolucaoGraficoResizeKey = chave;
     desenharGraficoEvolucao(evolucaoGraficoRegistrosVisiveis, evolucaoGraficoEstadoSuficiencia);
   });
-  evolucaoGraficoResizeObserver.observe(svg);
+  evolucaoGraficoResizeObserver.observe(viewport);
 }
 
 function atualizarControleGraficoExpandido() {
@@ -561,14 +578,23 @@ function calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas) {
 
 function desenharGraficoEvolucao(registros, suficiencia = null) {
   const svg = document.getElementById('evolucao-grafico');
+  const viewport = document.getElementById('evolucao-grafico-viewport');
+  const eixo = document.getElementById('evolucao-grafico-eixo');
   const legenda = document.getElementById('evolucao-legenda');
   const legendaEscala = document.getElementById('evolucao-escala-legenda');
   if (!svg || !legenda || !legendaEscala) return;
-  const H = 320;
-  const dimensoesSvg = svg.getBoundingClientRect();
-  const escalaSvg = dimensoesSvg.height > 0 ? dimensoesSvg.height / H : 1;
-  const W = dimensoesSvg.width > 0 ? dimensoesSvg.width / escalaSvg : 760;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const dimensoesViewport = viewport?.getBoundingClientRect();
+  const larguraVisivel = dimensoesViewport?.width > 0 ? dimensoesViewport.width : 760;
+  const H = Math.max(220, Math.round(dimensoesViewport?.height || 320));
+  let W = larguraVisivel;
+  const atualizarTamanhoSvg = largura => {
+    svg.setAttribute('viewBox', `0 0 ${largura} ${H}`);
+    svg.style.setProperty('--evolucao-grafico-largura', `${largura}px`);
+    if (eixo) eixo.textContent = largura > larguraVisivel + 1
+      ? 'Registros: data, hora e período · role horizontalmente para ver todos os pontos'
+      : 'Registros: data, hora e período';
+  };
+  atualizarTamanhoSvg(W);
   const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitos = [...new Map(registros.map(item => [String(item.quesito_id), item.quesito])).entries()]
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
@@ -578,9 +604,9 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
   const mapaCores = gerarMapaCoresQuesitos(quesitosParaCores);
   const coresQuesitos = new Map(quesitos.map(([id, titulo]) => [id, obterCorQuesito(id, titulo, mapaCores)]));
-  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:9px;font-size:10px;line-height:1.2"><span style="display:inline-block;width:22px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)}"></span><span>${escapeEvolucao(titulo)}</span></div>`).join('')
-    || '<span style="font-size:10px;color:var(--text-muted)">Sem dados para o filtro.</span>';
-  legendaEscala.innerHTML = escalaOperacionalDesempenho.map(faixa => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:9px;line-height:1.15"><span style="display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-top:1px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('');
+  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.2;font-family:inherit"><span style="display:inline-block;width:22px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)}"></span><span>${escapeEvolucao(titulo)}</span></div>`).join('')
+    || '<span style="font-size:13px;color:var(--text-muted)">Sem dados para o filtro.</span>';
+  legendaEscala.innerHTML = escalaOperacionalDesempenho.map(faixa => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.2;font-family:inherit"><span style="display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-top:1px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="font-size:inherit;color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('');
   if (suficiencia && !suficiencia.suficiente) {
     const mensagem = 'O período selecionado não possui avaliações suficientes para exibir o gráfico.';
     const detalhe = suficiencia.periodo === 'diario'
@@ -611,6 +637,9 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
   });
   const eventos = [...eventosMap.values()]
     .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
+  const espacamentoMinimoEvento = 130;
+  W = Math.max(larguraVisivel, 68 + 18 + Math.max(0, eventos.length - 1) * espacamentoMinimoEvento);
+  atualizarTamanhoSvg(W);
   const indiceEvento = new Map(eventos.map((evento, index) => [evento.chave, index]));
   const indicesAcumulados = calcularIndicesAcumuladosQuesitos(registros, suficiencia?.avaliacoesEsperadas);
   const series = quesitos.map(([id, titulo]) => ({
@@ -648,14 +677,13 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
   });
   for (let indice = 0; indice <= 100; indice += 10) {
     const posicao = y(indice);
-    parts += `<line x1="${left}" y1="${posicao}" x2="${W - right}" y2="${posicao}" stroke="#dfe6df" stroke-width="1"/><text x="${left - 10}" y="${posicao + 4}" text-anchor="end" fill="#718077" font-size="10">${indice}%</text>`;
+    parts += `<line x1="${left}" y1="${posicao}" x2="${W - right}" y2="${posicao}" stroke="#dfe6df" stroke-width="1"/><text x="${left - 10}" y="${posicao + 4}" text-anchor="end" fill="#718077" font-size="13">${indice}%</text>`;
   }
   eventos.forEach((evento, index) => {
     const posicao = posicaoEvento(index);
     const dataLabel = `${evento.data.slice(8, 10)}/${evento.data.slice(5, 7)}`;
     const ancoragem = index === 0 ? 'start' : index === eventos.length - 1 ? 'end' : 'middle';
-    const tamanhoFonte = eventos.length > 8 ? 8 : 9;
-    parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-size="${tamanhoFonte}"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="11">${periodoFormatado(evento.periodo)}</tspan></text>`;
+    parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-family="Poppins, Arial, sans-serif" font-size="13"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="15">${periodoFormatado(evento.periodo)}</tspan></text>`;
   });
   const pontosNoMesmoNivel = new Map();
   series.forEach(serie => serie.pontos.forEach(ponto => {
@@ -771,8 +799,8 @@ function renderTabelaEvolucao(registros, frequencias = [], avaliacoesEsperadas =
   }
   if (cabecalho) {
     cabecalho.innerHTML = tabelaFrequencia
-      ? '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">DATA</th><th style="text-align:left;padding:11px;font-size:10px">PRESENÇA</th><th style="text-align:left;padding:11px;font-size:10px">REGISTRADO POR</th></tr>'
-      : '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:10px">EVOLUÇÃO NO REGISTRO</th></tr>';
+      ? '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:13px">DATA</th><th style="text-align:left;padding:11px;font-size:13px">PRESENÇA</th><th style="text-align:left;padding:11px;font-size:13px">REGISTRADO POR</th></tr>'
+      : '<tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:13px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:13px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:13px">QUESITO</th><th style="text-align:left;padding:11px;font-size:13px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:13px">EVOLUÇÃO NO REGISTRO</th></tr>';
   }
   document.querySelectorAll('[data-evolucao-tabela-tipo]').forEach(botao => {
     const ativo = botao.dataset.evolucaoTabelaTipo === evolucaoTipoTabela;
@@ -1423,17 +1451,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('evolucao-aluno')?.addEventListener('change', () => { atualizarQuesitosEvolucao(); renderRelatorioEvolucao(); });
   document.getElementById('evolucao-quesito')?.addEventListener('change', renderRelatorioEvolucao);
-  document.getElementById('evolucao-grafico-periodo')?.addEventListener('change', renderRelatorioEvolucao);
+  document.getElementById('evolucao-grafico-periodo')?.addEventListener('change', () => {
+    atualizarFiltrosPeriodoEvolucao();
+    renderRelatorioEvolucao();
+  });
   document.querySelectorAll('input[name="evolucao-periodo"]').forEach(checkbox => {
     checkbox.addEventListener('change', () => {
       const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
       const selecionados = periodos.filter(opcao => opcao.checked);
       if (!selecionados.length) {
         checkbox.checked = true;
-        selecionados.push(checkbox);
       }
-      const hiddenPeriodo = document.getElementById('evolucao-periodo');
-      if (hiddenPeriodo) hiddenPeriodo.value = selecionados.length === periodos.length ? '__todos' : selecionados[0].value;
+      atualizarFiltrosPeriodoEvolucao();
       renderRelatorioEvolucao();
     });
   });
@@ -1441,6 +1470,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('evolucao-fim')?.addEventListener('change', renderRelatorioEvolucao);
   document.getElementById('evolucao-geral-periodo')?.addEventListener('change', renderEvolucaoDashboard);
   document.getElementById('avaliacao-data-selecionada')?.addEventListener('change', alterarDataAvaliacao);
+  atualizarFiltrosPeriodoEvolucao();
 });
 
   const escalaOperacionalDesempenho = [

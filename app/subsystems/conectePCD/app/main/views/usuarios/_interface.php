@@ -903,6 +903,12 @@
     .evolucao-relatorio-grid { display:grid; grid-template-columns:260px minmax(0,1fr); gap:18px; align-items:start; }
     .evolucao-filtros-coluna { display:flex; flex-direction:column; gap:12px; }
     .evolucao-filtros { display:grid; gap:12px; }
+    .evolucao-filtros .lbl { font-size:12px; line-height:1.35; letter-spacing:.2px; }
+    .evolucao-filtros .inp { font:13px 'Poppins',sans-serif; }
+    .evolucao-periodo-controles { display:flex; gap:18px; align-items:center; min-height:42px; padding:0 2px; }
+    .evolucao-periodo-controle { display:flex; align-items:center; gap:7px; color:var(--text); cursor:pointer; font:12px 'Poppins',sans-serif; }
+    .evolucao-periodo-controle.is-disabled { color:var(--text-muted); cursor:not-allowed; }
+    .evolucao-periodo-controle.is-disabled input { cursor:not-allowed; }
     .evolucao-gerar-relatorio { grid-column:1 / -1; width:100%; justify-content:center; }
     .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:stretch; min-width:0; }
     .evolucao-grafico-layout > div:first-child { min-width:0; }
@@ -911,15 +917,38 @@
     .evolucao-grafico-expandir { display:none; }
     .evolucao-grafico-titulo { color:#59675e; font-size:19px; font-weight:500; text-align:center; margin-bottom:4px; }
     html[data-theme="dark"] .evolucao-grafico-titulo { color:#f3f4f6; font-weight:600; }
-    .evolucao-grafico-box svg { display:block; flex:1; width:100%; min-height:0; }
-    .evolucao-grafico-eixo { color:#718077; font-size:10px; text-align:center; margin-top:2px; }
+    .evolucao-grafico-viewport {
+      flex:1 1 auto;
+      min-width:0;
+      min-height:0;
+      overflow-x:auto;
+      overflow-y:hidden;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(7,91,45,.4) transparent;
+      touch-action:pan-x pan-y;
+    }
+    .evolucao-grafico-viewport::-webkit-scrollbar { height:10px; }
+    .evolucao-grafico-viewport::-webkit-scrollbar-thumb { border-radius:8px; background:rgba(7,91,45,.4); }
+    .evolucao-grafico-viewport:focus-visible { outline:2px solid rgba(0,166,81,.45); outline-offset:2px; }
+    .evolucao-grafico-viewport svg {
+      display:block;
+      flex:none;
+      width:var(--evolucao-grafico-largura,100%);
+      height:100%;
+      min-height:0;
+      max-width:none;
+    }
+    .evolucao-grafico-eixo { color:#718077; font-size:13px; line-height:1.35; text-align:center; margin-top:3px; }
     .evolucao-tabela-controles { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; flex-wrap:wrap; }
     .evolucao-tabela-titulo { color:var(--text); font-size:13px; font-weight:700; }
     .evolucao-tabela-alternador-wrap { display:flex; width:min(270px,100%); min-width:0; margin:0; }
+    #page-relatorios #evolucao-tabela-cabecalho th,
+    #page-relatorios #evolucao-tabela td,
+    #page-relatorios #evolucao-tabela .tag { font-size:13px !important; }
     #page-relatorios #evolucao-tabela .evolucao-mensagem-vazia {
       padding:12px 10px !important;
       color:var(--text-muted);
-      font-size:12px !important;
+      font-size:13px !important;
       text-align:center;
       vertical-align:middle;
     }
@@ -2157,12 +2186,12 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           <div><label class="lbl" for="evolucao-grafico-periodo">Janela do gráfico</label><select id="evolucao-grafico-periodo" class="inp"><option value="diario">Diário</option><option value="semanal" selected>Semanal</option><option value="mensal">Mensal</option><option value="bimestral">Bimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option></select></div>
           <div>
             <span class="lbl">Período</span>
-            <div style="display:flex;gap:18px;align-items:center;min-height:42px;padding:0 2px">
-              <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer">
+            <div class="evolucao-periodo-controles">
+              <label class="evolucao-periodo-controle">
                 <input type="checkbox" name="evolucao-periodo" value="manha" class="evolucao-periodo-checkbox">
                 <span>Manhã</span>
               </label>
-              <label style="display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer">
+              <label class="evolucao-periodo-controle">
                 <input type="checkbox" name="evolucao-periodo" value="tarde" class="evolucao-periodo-checkbox" checked>
                 <span>Tarde</span>
               </label>
@@ -2177,11 +2206,11 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
         </div>
         <div class="evolucao-grafico-legenda">
           <div class="evolucao-legenda-quesitos">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
             <div id="evolucao-legenda"></div>
           </div>
           <div class="evolucao-legenda-escala">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Faixas · escala operacional</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Faixas · escala operacional</div>
             <div id="evolucao-escala-legenda"></div>
           </div>
         </div>
@@ -2201,8 +2230,10 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
               <div class="evolucao-grafico-box">
                 <div class="evolucao-grafico-titulo">Evolução dos quesitos por período</div>
                 <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Cada linha acumula os resultados do quesito na janela selecionada, comparando-os com o total esperado de avaliações. A tabela abaixo mostra o percentual acumulado em cada registro.</div>
-                <svg id="evolucao-grafico" viewBox="0 0 760 320"></svg>
-                <div class="evolucao-grafico-eixo">Registros: data, hora e período</div>
+                <div class="evolucao-grafico-viewport" id="evolucao-grafico-viewport" tabindex="0" aria-label="Gráfico de evolução. Use a rolagem horizontal para consultar todos os registros.">
+                  <svg id="evolucao-grafico" viewBox="0 0 760 320" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="evolucao-grafico-eixo" id="evolucao-grafico-eixo">Registros: data, hora e período</div>
               </div>
               <button type="button" class="evolucao-grafico-expandir" id="evolucao-grafico-expandir" aria-controls="evolucao-grafico" aria-pressed="false">
                 <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Expandir gráfico</span>
@@ -2222,7 +2253,7 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
         <div class="table-scroll" style="margin-top:8px">
           <table style="width:100%;border-collapse:collapse;min-width:650px;table-layout:fixed">
             <colgroup id="evolucao-tabela-colunas"></colgroup>
-            <thead id="evolucao-tabela-cabecalho"><tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:10px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:10px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:10px">QUESITO</th><th style="text-align:left;padding:11px;font-size:10px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:10px">EVOLUÇÃO NO REGISTRO</th></tr></thead>
+            <thead id="evolucao-tabela-cabecalho"><tr style="background:rgba(7,91,45,.06)"><th style="text-align:left;padding:11px;font-size:13px">INTERVALO AVALIADO</th><th style="text-align:left;padding:11px;font-size:13px">PERÍODO</th><th style="text-align:left;padding:11px;font-size:13px">QUESITO</th><th style="text-align:left;padding:11px;font-size:13px">TENDÊNCIA GERAL</th><th style="text-align:left;padding:11px;font-size:13px">EVOLUÇÃO NO REGISTRO</th></tr></thead>
             <tbody id="evolucao-tabela"></tbody>
           </table>
         </div>
