@@ -408,6 +408,11 @@ function chaveRegistroEvolucao(item) {
   return String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
 }
 
+function ordemPeriodoEvolucao(periodo) {
+  const valor = String(periodo || '').trim().toLowerCase();
+  return valor === 'manha' ? 0 : valor === 'tarde' ? 1 : 2;
+}
+
 function chaveIndiceQuesitoEvolucao(item) {
   return `${String(item.quesito_id)}|${chaveRegistroEvolucao(item)}`;
 }
@@ -444,8 +449,8 @@ function calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas) {
   const indices = new Map();
   grupos.forEach(respostas => {
     respostas.sort((a, b) => String(a.item.data).localeCompare(String(b.item.data))
-      || String(a.item.data_hora_registro || '').localeCompare(String(b.item.data_hora_registro || ''))
-      || String(a.item.periodo).localeCompare(String(b.item.periodo)));
+      || ordemPeriodoEvolucao(a.item.periodo) - ordemPeriodoEvolucao(b.item.periodo)
+      || String(a.item.data_hora_registro || '').localeCompare(String(b.item.data_hora_registro || '')));
     const pesoMedio = respostas.reduce((total, resposta) => total + resposta.peso, 0) / respostas.length;
     const pontuacaoMaxima = Number(avaliacoesEsperadas) * pesoMedio;
     if (!Number.isFinite(pontuacaoMaxima) || pontuacaoMaxima <= 0) return;
@@ -523,7 +528,9 @@ function desenharGraficoEvolucao(registros) {
     periodo: item.periodo,
     chave: chaveEvento(item),
   }])).values()]
-    .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
+    .sort((a, b) => String(a.data).localeCompare(String(b.data))
+      || ordemPeriodoEvolucao(a.periodo) - ordemPeriodoEvolucao(b.periodo)
+      || String(a.hora).localeCompare(String(b.hora)));
   const espacamentoMinimoEvento = 130 / escalaSvg;
   W = Math.max(larguraVisivel, left + right + Math.max(0, eventos.length - 1) * espacamentoMinimoEvento);
   atualizarLarguraSvg();
@@ -676,8 +683,8 @@ function criarLinhasDetalhamentoEvolucao(registros, avaliacoesEsperadas) {
     .sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt-BR') || a.id.localeCompare(b.id))
     .flatMap(grupo => {
       const ordenados = grupo.registros.sort((a, b) => String(a.data).localeCompare(String(b.data))
-        || String(a.data_hora_registro || '').localeCompare(String(b.data_hora_registro || ''))
-        || String(a.periodo).localeCompare(String(b.periodo)));
+        || ordemPeriodoEvolucao(a.periodo) - ordemPeriodoEvolucao(b.periodo)
+        || String(a.data_hora_registro || '').localeCompare(String(b.data_hora_registro || '')));
       const primeiro = ordenados[0].indice;
       const ultimo = ordenados[ordenados.length - 1].indice;
       const tendencia = ordenados.length < 2
