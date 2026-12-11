@@ -2127,8 +2127,8 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
         <div class="evolucao-grafico-layout">
           <div>
             <div class="evolucao-grafico-box">
-              <div class="evolucao-grafico-titulo">Evolução por período</div>
-              <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Feliz corresponde a Bom, neutro a Neutro e triste a Ruim.</div>
+              <div class="evolucao-grafico-titulo" id="evolucao-grafico-titulo">Evolução por Período</div>
+              <div id="evolucao-grafico-descricao" style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Índice geral ponderado por peso e valência (0% a 100%).</div>
               <div class="evolucao-grafico-viewport" id="evolucao-grafico-viewport" tabindex="0" aria-label="Gráfico de evolução. Use a rolagem horizontal para consultar todos os registros.">
                 <svg id="evolucao-grafico" viewBox="0 0 760 320"></svg>
               </div>
@@ -2136,7 +2136,7 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             </div>
           </div>
           <div class="evolucao-grafico-legenda">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px">Linhas por quesito</div>
+            <div id="evolucao-legenda-titulo" style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px">Escala operacional</div>
             <div id="evolucao-legenda"></div>
             <div id="evolucao-tendencia" style="margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(0,166,81,.08);font-size:11px;line-height:1.5"></div>
           </div>

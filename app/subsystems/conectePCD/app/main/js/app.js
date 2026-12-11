@@ -416,6 +416,20 @@ function formatarPercentualEvolucao(valor) {
   return Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function calcularIndiceGeralRegistro(registros) {
+  let pesoMaximo = 0;
+  let pontosObtidos = 0;
+  registros.forEach(item => {
+    const peso = Number(item.peso);
+    const valencia = item.valencia === null || item.valencia === undefined || item.valencia === '' ? NaN : Number(item.valencia);
+    if (!Number.isFinite(peso) || peso <= 0 || !Number.isFinite(valencia) || valencia < -1 || valencia > 1) return;
+    pesoMaximo += peso;
+    pontosObtidos += peso * valencia;
+  });
+  if (pesoMaximo <= 0) return null;
+  return Math.max(0, Math.min(100, ((pontosObtidos + pesoMaximo) / (2 * pesoMaximo)) * 100));
+}
+
 function calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas) {
   const grupos = new Map();
   registros.forEach(item => {
@@ -453,6 +467,15 @@ function desenharGraficoEvolucao(registros) {
   const legenda = document.getElementById('evolucao-legenda');
   const tendenciaEl = document.getElementById('evolucao-tendencia');
   if (!svg || !legenda || !tendenciaEl) return;
+  const todosQuesitos = document.getElementById('evolucao-quesito')?.value === '__todos';
+  const tituloGrafico = document.getElementById('evolucao-grafico-titulo');
+  const descricaoGrafico = document.getElementById('evolucao-grafico-descricao');
+  const tituloLegenda = document.getElementById('evolucao-legenda-titulo');
+  if (tituloGrafico) tituloGrafico.textContent = todosQuesitos ? 'Evolução por Período' : 'Avaliação por Valência';
+  if (descricaoGrafico) descricaoGrafico.textContent = todosQuesitos
+    ? 'Índice geral ponderado por peso e valência (0% a 100%).'
+    : 'Feliz corresponde a Bom, neutro a Neutro e triste a Ruim.';
+  if (tituloLegenda) tituloLegenda.textContent = todosQuesitos ? 'Escala operacional' : 'Linhas por quesito';
   const H = 320;
   const dimensoesSvg = svg.getBoundingClientRect();
   const escalaSvg = dimensoesSvg.height > 0 ? dimensoesSvg.height / H : 1;
@@ -478,14 +501,22 @@ function desenharGraficoEvolucao(registros) {
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
   const mapaCores = gerarMapaCoresQuesitos(quesitosParaCores);
   const coresQuesitos = new Map(quesitos.map(([id, titulo]) => [id, obterCorQuesito(id, titulo, mapaCores)]));
-  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;font-size:12px;line-height:1.2"><span style="display:inline-block;width:26px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)};margin-left:4px"></span><span style="padding-left:2px">${escapeEvolucao(titulo)}</span></div>`).join('')
-    || '<span style="font-size:11px;color:var(--text-muted)">Sem dados para o filtro.</span>';
+  legenda.innerHTML = todosQuesitos
+    ? [...escalaOperacionalDesempenho].reverse().map(faixa => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;line-height:1.25"><span style="display:inline-block;width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('')
+    : quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;font-size:12px;line-height:1.2"><span style="display:inline-block;width:26px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)};margin-left:4px"></span><span style="padding-left:2px">${escapeEvolucao(titulo)}</span></div>`).join('');
+  if (!legenda.innerHTML) legenda.innerHTML = '<span style="font-size:11px;color:var(--text-muted)">Sem dados para o filtro.</span>';
   if (!registros.length) {
     svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem dados para o filtro selecionado</text>`;
     tendenciaEl.textContent = 'Nenhuma tendência disponível.';
     return;
   }
   const chaveEvento = item => String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
+  const registrosPorEvento = new Map();
+  registros.forEach(item => {
+    const chave = chaveEvento(item);
+    if (!registrosPorEvento.has(chave)) registrosPorEvento.set(chave, []);
+    registrosPorEvento.get(chave).push(item);
+  });
   const eventos = [...new Map(registros.map(item => [chaveEvento(item), {
     data: item.data,
     hora: item.data_hora_registro,
@@ -498,6 +529,84 @@ function desenharGraficoEvolucao(registros) {
   atualizarLarguraSvg();
   const plotW = W - left - right, plotH = H - top - bottom;
   const posicaoEvento = index => eventos.length === 1 ? left : left + (index / (eventos.length - 1)) * plotW;
+  const horaFormatada = valor => {
+    const match = String(valor || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/);
+    return match ? match[1] : '--:--';
+  };
+  const periodoFormatado = periodo => periodo === 'tarde' ? 'Tarde' : 'Manhã';
+  if (todosQuesitos) {
+    const pontos = eventos.map((evento, index) => ({
+      evento,
+      x: posicaoEvento(index),
+      indice: calcularIndiceGeralRegistro(registrosPorEvento.get(evento.chave)),
+    })).filter(ponto => ponto.indice !== null);
+    if (!pontos.length) {
+      svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem avaliações válidas para o filtro selecionado</text>`;
+      tendenciaEl.textContent = 'Nenhuma tendência disponível.';
+      return;
+    }
+    const y = indice => top + plotH - (indice / 100) * plotH;
+    let partes = '';
+    escalaOperacionalDesempenho.forEach(faixa => {
+      const ySuperior = y(faixa.maximo);
+      const yInferior = y(faixa.minimo);
+      partes += `<rect x="${left}" y="${ySuperior}" width="${plotW}" height="${yInferior - ySuperior}" fill="${faixa.cor}" fill-opacity="0.06"/>`;
+    });
+    [0, 20, 40, 50, 60, 80, 100].forEach(indice => {
+      const posicao = y(indice);
+      partes += `<line x1="${left}" y1="${posicao}" x2="${W - right}" y2="${posicao}" stroke="#dfe6df" stroke-width="1"/><text x="${left - 10}" y="${posicao + 4}" text-anchor="end" fill="#718077" font-size="10">${indice}%</text>`;
+    });
+    eventos.forEach((evento, index) => {
+      const posicao = posicaoEvento(index);
+      const dataLabel = `${evento.data.slice(8, 10)}/${evento.data.slice(5, 7)}`;
+      const ancoragem = index === 0 ? 'start' : index === eventos.length - 1 ? 'end' : 'middle';
+      const tamanhoFonte = eventos.length > 8 ? 8 : 9;
+      partes += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-size="${tamanhoFonte}"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="11">${periodoFormatado(evento.periodo)}</tspan></text>`;
+    });
+    if (pontos.length === 1) {
+      const ponto = pontos[0];
+      const cor = interpretarIndiceDesempenho(ponto.indice).cor;
+      partes += `<line x1="${ponto.x - 8}" y1="${y(ponto.indice)}" x2="${ponto.x + 8}" y2="${y(ponto.indice)}" stroke="${cor}" stroke-width="3" stroke-linecap="round"/>`;
+    } else {
+      for (let index = 1; index < pontos.length; index++) {
+        const anterior = pontos[index - 1];
+        const ponto = pontos[index];
+        const variacao = ponto.indice - anterior.indice;
+        const limites = escalaOperacionalDesempenho.slice(0, -1)
+          .map(faixa => faixa.limite)
+          .filter(limite => variacao !== 0 && (limite - anterior.indice) / variacao > 0 && (limite - anterior.indice) / variacao < 1)
+          .map(limite => (limite - anterior.indice) / variacao);
+        const trechos = [0, ...limites.sort((a, b) => a - b), 1];
+        for (let trecho = 1; trecho < trechos.length; trecho++) {
+          const inicio = trechos[trecho - 1];
+          const fim = trechos[trecho];
+          const indiceMedio = anterior.indice + variacao * ((inicio + fim) / 2);
+          const cor = interpretarIndiceDesempenho(indiceMedio).cor;
+          const xInicio = anterior.x + (ponto.x - anterior.x) * inicio;
+          const xFim = anterior.x + (ponto.x - anterior.x) * fim;
+          partes += `<line x1="${xInicio}" y1="${y(anterior.indice + variacao * inicio)}" x2="${xFim}" y2="${y(anterior.indice + variacao * fim)}" stroke="${cor}" stroke-width="3" stroke-linecap="round"/>`;
+        }
+      }
+    }
+    pontos.forEach(ponto => {
+      const status = interpretarIndiceDesempenho(ponto.indice);
+      const titulo = `${ponto.evento.data} ${horaFormatada(ponto.evento.hora)} · ${periodoFormatado(ponto.evento.periodo)}: ${formatarPercentualEvolucao(ponto.indice)}% · ${status.descricao} (${status.faixa})`;
+      partes += `<circle cx="${ponto.x}" cy="${y(ponto.indice)}" r="4" fill="${status.cor}" stroke="white" stroke-width="1.5"><title>${escapeEvolucao(titulo)}</title></circle>`;
+    });
+    svg.innerHTML = partes;
+    const primeiroIndice = pontos[0].indice;
+    const ultimoIndice = pontos[pontos.length - 1].indice;
+    const tendencia = pontos.length < 2
+      ? 'Sem histórico comparável'
+      : ultimoIndice > primeiroIndice
+        ? 'melhora'
+        : ultimoIndice < primeiroIndice
+          ? 'piora'
+          : 'estável';
+    tendenciaEl.innerHTML = `<strong>Tendência geral:</strong> ${tendencia}`;
+    if (eixo) eixo.textContent = 'Registros: data, hora e período';
+    return;
+  }
   const quesitosPorEventoNivel = new Map();
   registros.forEach(item => {
     const chave = `${chaveEvento(item)}|${niveis[item.avaliacao]}`;
@@ -512,11 +621,6 @@ function desenharGraficoEvolucao(registros) {
     const indice = ids.indexOf(String(item.quesito_id));
     return nivel + (indice - (ids.length - 1) / 2) * Math.min(0.1, 0.4 / (ids.length - 1));
   };
-  const horaFormatada = valor => {
-    const match = String(valor || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/);
-    return match ? match[1] : '--:--';
-  };
-  const periodoFormatado = periodo => periodo === 'tarde' ? 'Tarde' : 'Manhã';
   const y = level => top + plotH - level / 3 * plotH;
   let parts = '';
   [3, 2, 1, 0].forEach(level => {
