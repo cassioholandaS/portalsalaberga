@@ -58,10 +58,8 @@ function carregarAlunos() {
 let curSid = null, relatorios = {}, laudos = {};
 let evolucaoRegistros = [];
 let evolucaoFrequencias = [];
-let evolucaoGeralRelatorios = [];
 let evolucaoGeralDashboard = [];
 let evolucaoGraficoRegistrosVisiveis = [];
-let evolucaoGraficoEstadoSuficiencia = null;
 let evolucaoTabelaRegistrosVisiveis = [];
 let evolucaoTabelaFrequenciasVisiveis = [];
 let evolucaoTabelaAvaliacoesEsperadas = 0;
@@ -292,7 +290,6 @@ function carregarRelatoriosEvolucao() {
     .then(data => {
       evolucaoRegistros = Array.isArray(data) ? data : Array.isArray(data.avaliacoes) ? data.avaliacoes : [];
       evolucaoFrequencias = Array.isArray(data.frequencias) ? data.frequencias : [];
-      evolucaoGeralRelatorios = Array.isArray(data.evolucao_geral_periodos) ? data.evolucao_geral_periodos : [];
       (Array.isArray(data.avisos) ? data.avisos : []).forEach(aviso => {
         toast(aviso, 'bi-exclamation-triangle', 'amber');
       });
@@ -312,7 +309,6 @@ function carregarRelatoriosEvolucao() {
     .catch(error => {
       evolucaoRegistros = [];
       evolucaoFrequencias = [];
-      evolucaoGeralRelatorios = [];
       alunoSelect.innerHTML = '<option value="">Não foi possível carregar</option>';
       renderRelatorioEvolucao();
       toast(error.message || 'Não foi possível carregar os relatórios.', 'bi-x-circle', 'danger');
@@ -332,49 +328,17 @@ function renderRelatorioEvolucao() {
   const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
   const periodo = document.getElementById('evolucao-periodo')?.value || '__todos';
-  const periodoGrafico = document.getElementById('evolucao-grafico-periodo')?.value || 'semanal';
   const inicio = document.getElementById('evolucao-inicio')?.value || '';
   const fim = document.getElementById('evolucao-fim')?.value || '';
   const aluno = students.find(student => String(student.id) === String(alunoId));
-  const resumoPeriodo = evolucaoGeralRelatorios.find(resumo => String(resumo.aluno_id) === String(alunoId) && resumo.periodo === periodoGrafico);
-  const datasAluno = evolucaoRegistros
-    .filter(item => String(item.aluno_id) === String(alunoId))
-    .map(item => String(item.data || ''))
-    .filter(Boolean)
-    .sort();
-  const dataDiariaSelecionada = periodoGrafico === 'diario' ? (fim || inicio) : '';
-  const fimPeriodo = dataDiariaSelecionada || resumoPeriodo?.data_fim || datasAluno[datasAluno.length - 1] || '';
-  const inicioPeriodo = calcularInicioJanelaEvolucao(periodoGrafico, fimPeriodo) || resumoPeriodo?.data_inicio || '';
-  const inicioEfetivo = inicioPeriodo && inicio && inicio > inicioPeriodo ? inicio : inicioPeriodo || inicio;
-  const fimEfetivo = fimPeriodo && fim && fim < fimPeriodo ? fim : fimPeriodo || fim;
-  const dentroDaJanela = item => (!inicioEfetivo || item.data >= inicioEfetivo) && (!fimEfetivo || item.data <= fimEfetivo);
-  const registrosNaJanela = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId) && dentroDaJanela(item));
-  const janelaValida = Number.isFinite(converterDataEvolucaoParaUtc(inicioEfetivo))
-    && Number.isFinite(converterDataEvolucaoParaUtc(fimEfetivo))
-    && inicioEfetivo <= fimEfetivo;
-  const diasEsperadosJanela = periodoGrafico === 'diario'
-    ? (janelaValida ? 1 : 0)
-    : contarDiasUteisJanelaEvolucao(inicioEfetivo, fimEfetivo);
-  const datasAvaliadasJanela = new Set(registrosNaJanela.map(item => String(item.data || '')).filter(Boolean));
-  const datasUteisAvaliadasJanela = new Set(registrosNaJanela
-    .filter(item => {
-      const timestamp = converterDataEvolucaoParaUtc(item.data);
-      if (!Number.isFinite(timestamp)) return false;
-      const diaSemana = new Date(timestamp).getUTCDay();
-      return diaSemana !== 0 && diaSemana !== 6;
-    })
-    .map(item => String(item.data)));
-  const periodosAvaliados = new Set(registrosNaJanela
-    .map(item => String(item.periodo || '').trim().toLowerCase())
-    .filter(item => item === 'manha' || item === 'tarde')).size;
-  const diasUteisAvaliados = datasUteisAvaliadasJanela.size;
-  const temDadosSuficientes = periodoGrafico === 'diario'
-    ? datasAvaliadasJanela.size >= 1 && periodosAvaliados >= 2
-    : diasEsperadosJanela > 0 && diasUteisAvaliados >= diasEsperadosJanela;
-  const avaliacoesEsperadas = diasEsperadosJanela * (periodo === '__todos' ? 2 : 1);
-  const registrosGrafico = registrosNaJanela.filter(item => periodo === '__todos' || String(item.periodo) === periodo);
-  const registros = registrosGrafico.filter(item => quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId));
-  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId) && dentroDaJanela(item));
+  const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId)
+    && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId))
+    && (periodo === '__todos' || String(item.periodo) === periodo)
+    && (!inicio || item.data >= inicio)
+    && (!fim || item.data <= fim));
+  const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId)
+    && (!inicio || item.data >= inicio)
+    && (!fim || item.data <= fim));
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
   const nomeEl = document.getElementById('evolucao-aluno-nome');
   const metaEl = document.getElementById('evolucao-aluno-meta');
@@ -385,31 +349,22 @@ function renderRelatorioEvolucao() {
   evolucaoGraficoRegistrosVisiveis = registros;
   evolucaoTabelaRegistrosVisiveis = registros;
   evolucaoTabelaFrequenciasVisiveis = frequencias;
-  evolucaoGraficoEstadoSuficiencia = {
-    suficiente: temDadosSuficientes,
-    periodo: periodoGrafico,
-    diasUteisAvaliados,
-    diasUteisEsperados: diasEsperadosJanela,
-    periodosAvaliados,
-    periodosEsperados: 2,
-    avaliacoesEsperadas,
-  };
+  const periodosSelecionados = [...document.querySelectorAll('input[name="evolucao-periodo"]:checked')].length;
+  const diasComAvaliacao = new Set(registros.map(item => String(item.data || '')).filter(Boolean)).size;
+  const diasEsperados = inicio && fim
+    ? contarDiasUteisJanelaEvolucao(inicio, fim)
+    : diasComAvaliacao;
+  const avaliacoesEsperadas = Math.max(1, diasEsperados * Math.max(1, periodosSelecionados));
   evolucaoTabelaAvaliacoesEsperadas = avaliacoesEsperadas;
   const viewportGrafico = document.getElementById('evolucao-grafico-viewport');
   if (viewportGrafico) viewportGrafico.scrollLeft = 0;
-  desenharGraficoEvolucao(registros, evolucaoGraficoEstadoSuficiencia);
+  desenharGraficoEvolucao(registros);
   observarRedimensionamentoGrafico();
   renderTabelaEvolucao(registros, frequencias, avaliacoesEsperadas);
 }
 
 function atualizarFiltrosPeriodoEvolucao() {
-  const diario = document.getElementById('evolucao-grafico-periodo')?.value === 'diario';
   const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
-  periodos.forEach(opcao => {
-    if (diario) opcao.checked = true;
-    opcao.disabled = diario;
-    opcao.closest('label')?.classList.toggle('is-disabled', diario);
-  });
   const selecionados = periodos.filter(opcao => opcao.checked);
   const hiddenPeriodo = document.getElementById('evolucao-periodo');
   if (hiddenPeriodo) {
@@ -426,100 +381,15 @@ function observarRedimensionamentoGrafico() {
     const chave = `${Math.round(width)}x${Math.round(height)}`;
     if (width <= 0 || height <= 0 || chave === evolucaoGraficoResizeKey) return;
     evolucaoGraficoResizeKey = chave;
-    desenharGraficoEvolucao(evolucaoGraficoRegistrosVisiveis, evolucaoGraficoEstadoSuficiencia);
+    desenharGraficoEvolucao(evolucaoGraficoRegistrosVisiveis);
   });
   evolucaoGraficoResizeObserver.observe(viewport);
-}
-
-function atualizarControleGraficoExpandido() {
-  const stage = document.getElementById('evolucao-grafico-mobile-stage');
-  const botao = document.getElementById('evolucao-grafico-expandir');
-  if (!stage || !botao) return;
-  const expandido = document.fullscreenElement === stage || stage.classList.contains('is-expanded-fallback');
-  const icone = botao.querySelector('i');
-  const texto = botao.querySelector('span');
-  if (icone) icone.className = `bi ${expandido ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen'}`;
-  if (texto) texto.textContent = expandido ? 'Voltar ao relatório' : 'Expandir gráfico';
-  botao.setAttribute('aria-pressed', String(expandido));
-  botao.setAttribute('aria-label', expandido ? 'Fechar gráfico expandido' : 'Expandir gráfico para tela cheia');
-}
-
-async function alternarGraficoExpandido() {
-  const stage = document.getElementById('evolucao-grafico-mobile-stage');
-  if (!stage || window.innerWidth > 768) return;
-  const expandido = document.fullscreenElement === stage || stage.classList.contains('is-expanded-fallback');
-  if (expandido) {
-    if (document.fullscreenElement === stage) {
-      try {
-        await document.exitFullscreen();
-      } catch (error) {
-        console.error('Não foi possível fechar o gráfico em tela cheia:', error);
-        return;
-      }
-    } else {
-      stage.classList.remove('is-expanded-fallback', 'is-landscape-fallback');
-      document.documentElement.classList.remove('chart-expanded');
-      document.body.classList.remove('chart-expanded');
-      if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
-    }
-    atualizarControleGraficoExpandido();
-    return;
-  }
-
-  document.documentElement.classList.add('chart-expanded');
-  document.body.classList.add('chart-expanded');
-  try {
-    if (typeof stage.requestFullscreen === 'function') {
-      await stage.requestFullscreen();
-    } else {
-      stage.classList.add('is-expanded-fallback');
-    }
-  } catch (error) {
-    stage.classList.add('is-expanded-fallback');
-    console.info('Tela cheia não disponível; usando expansão visual do gráfico.', error);
-  }
-
-  if (screen.orientation && typeof screen.orientation.lock === 'function') {
-    try {
-      await screen.orientation.lock('landscape');
-      stage.classList.remove('is-landscape-fallback');
-    } catch (error) {
-      stage.classList.add('is-expanded-fallback', 'is-landscape-fallback');
-      console.info('Orientação paisagem não disponível; girando o gráfico na tela.', error);
-    }
-  } else {
-    stage.classList.add('is-expanded-fallback', 'is-landscape-fallback');
-  }
-  atualizarControleGraficoExpandido();
 }
 
 function converterDataEvolucaoParaUtc(data) {
   const correspondencia = String(data || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!correspondencia) return NaN;
   return Date.UTC(Number(correspondencia[1]), Number(correspondencia[2]) - 1, Number(correspondencia[3]));
-}
-
-function formatarDataEvolucaoUtc(timestamp) {
-  const data = new Date(timestamp);
-  return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, '0')}-${String(data.getUTCDate()).padStart(2, '0')}`;
-}
-
-function calcularInicioJanelaEvolucao(periodo, dataFim) {
-  const timestampFim = converterDataEvolucaoParaUtc(dataFim);
-  if (!Number.isFinite(timestampFim)) return '';
-  const data = new Date(timestampFim);
-  if (periodo === 'diario') return formatarDataEvolucaoUtc(timestampFim);
-  if (periodo === 'semanal') {
-    data.setUTCDate(data.getUTCDate() - 6);
-    return formatarDataEvolucaoUtc(data.getTime());
-  }
-  const meses = { mensal: 1, bimestral: 2, semestral: 6, anual: 12 }[periodo];
-  if (!meses) return '';
-  const indiceMes = data.getUTCFullYear() * 12 + data.getUTCMonth() - meses;
-  const ano = Math.floor(indiceMes / 12);
-  const mes = ((indiceMes % 12) + 12) % 12;
-  const ultimoDiaMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
-  return formatarDataEvolucaoUtc(Date.UTC(ano, mes, Math.min(data.getUTCDate(), ultimoDiaMes)));
 }
 
 function contarDiasUteisJanelaEvolucao(inicio, fim) {
@@ -576,25 +446,29 @@ function calcularIndicesAcumuladosQuesitos(registros, avaliacoesEsperadas) {
   return indices;
 }
 
-function desenharGraficoEvolucao(registros, suficiencia = null) {
+function desenharGraficoEvolucao(registros) {
   const svg = document.getElementById('evolucao-grafico');
   const viewport = document.getElementById('evolucao-grafico-viewport');
   const eixo = document.getElementById('evolucao-grafico-eixo');
   const legenda = document.getElementById('evolucao-legenda');
-  const legendaEscala = document.getElementById('evolucao-escala-legenda');
-  if (!svg || !legenda || !legendaEscala) return;
+  const tendenciaEl = document.getElementById('evolucao-tendencia');
+  if (!svg || !legenda || !tendenciaEl) return;
+  const H = 320;
+  const dimensoesSvg = svg.getBoundingClientRect();
+  const escalaSvg = dimensoesSvg.height > 0 ? dimensoesSvg.height / H : 1;
   const dimensoesViewport = viewport?.getBoundingClientRect();
-  const larguraVisivel = dimensoesViewport?.width > 0 ? dimensoesViewport.width : 760;
-  const H = Math.max(220, Math.round(dimensoesViewport?.height || 320));
+  const larguraVisivel = (dimensoesViewport?.width || dimensoesSvg.width || 760) / escalaSvg;
+  const left = 64, right = 18, top = 20, bottom = 46;
   let W = larguraVisivel;
-  const atualizarTamanhoSvg = largura => {
-    svg.setAttribute('viewBox', `0 0 ${largura} ${H}`);
-    svg.style.setProperty('--evolucao-grafico-largura', `${largura}px`);
-    if (eixo) eixo.textContent = largura > larguraVisivel + 1
+  const atualizarLarguraSvg = () => {
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.style.setProperty('--evolucao-grafico-largura', `${W * escalaSvg}px`);
+    if (eixo) eixo.textContent = W > larguraVisivel + 1
       ? 'Registros: data, hora e período · role horizontalmente para ver todos os pontos'
       : 'Registros: data, hora e período';
   };
-  atualizarTamanhoSvg(W);
+  atualizarLarguraSvg();
+  const niveis = { triste: 0, neutro: 1, feliz: 2 };
   const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitos = [...new Map(registros.map(item => [String(item.quesito_id), item.quesito])).entries()]
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
@@ -604,122 +478,83 @@ function desenharGraficoEvolucao(registros, suficiencia = null) {
     .sort(([idA, tituloA], [idB, tituloB]) => String(tituloA).localeCompare(String(tituloB), 'pt-BR') || idA.localeCompare(idB));
   const mapaCores = gerarMapaCoresQuesitos(quesitosParaCores);
   const coresQuesitos = new Map(quesitos.map(([id, titulo]) => [id, obterCorQuesito(id, titulo, mapaCores)]));
-  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.2;font-family:inherit"><span style="display:inline-block;width:22px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)}"></span><span>${escapeEvolucao(titulo)}</span></div>`).join('')
-    || '<span style="font-size:13px;color:var(--text-muted)">Sem dados para o filtro.</span>';
-  legendaEscala.innerHTML = escalaOperacionalDesempenho.map(faixa => `<div style="display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.2;font-family:inherit"><span style="display:inline-block;width:8px;height:8px;flex:0 0 8px;margin-top:1px;border-radius:50%;background:${faixa.cor}"></span><span>${escapeEvolucao(faixa.descricao)} <small style="font-size:inherit;color:var(--text-muted)">${escapeEvolucao(faixa.faixa)}</small></span></div>`).join('');
-  if (suficiencia && !suficiencia.suficiente) {
-    const mensagem = 'O período selecionado não possui avaliações suficientes para exibir o gráfico.';
-    const detalhe = suficiencia.periodo === 'diario'
-      ? `São necessárias avaliações nos períodos da manhã e da tarde; encontrados ${suficiencia.periodosAvaliados} de ${suficiencia.periodosEsperados}.`
-      : suficiencia.diasUteisEsperados > 0
-        ? `São necessárias avaliações em todos os ${suficiencia.diasUteisEsperados} dias úteis do período; encontrados ${suficiencia.diasUteisAvaliados}.`
-        : 'Registre avaliações nos dias úteis do período selecionado.';
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2 - 8}" text-anchor="middle" fill="#718077" font-size="12"><tspan x="${W / 2}">${escapeEvolucao(mensagem)}</tspan><tspan x="${W / 2}" dy="20" font-size="10">${escapeEvolucao(detalhe)}</tspan></text>`;
-    return;
-  }
+  legenda.innerHTML = quesitos.map(([id, titulo]) => `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;font-size:12px;line-height:1.2"><span style="display:inline-block;width:26px;height:3px;border-radius:2px;background:${coresQuesitos.get(id)};margin-left:4px"></span><span style="padding-left:2px">${escapeEvolucao(titulo)}</span></div>`).join('')
+    || '<span style="font-size:11px;color:var(--text-muted)">Sem dados para o filtro.</span>';
   if (!registros.length) {
     svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem dados para o filtro selecionado</text>`;
+    tendenciaEl.textContent = 'Nenhuma tendência disponível.';
     return;
   }
-  const eventosMap = new Map();
-  registros.forEach(item => {
-    const chave = String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
-    if (!eventosMap.has(chave)) {
-      eventosMap.set(chave, {
-        chave,
-        data: item.data,
-        hora: item.data_hora_registro,
-        periodo: item.periodo,
-        registros: [],
-      });
-    }
-    eventosMap.get(chave).registros.push(item);
-  });
-  const eventos = [...eventosMap.values()]
+  const chaveEvento = item => String(item.registro_id ?? `${item.data}|${item.data_hora_registro || ''}|${item.periodo}`);
+  const eventos = [...new Map(registros.map(item => [chaveEvento(item), {
+    data: item.data,
+    hora: item.data_hora_registro,
+    periodo: item.periodo,
+    chave: chaveEvento(item),
+  }])).values()]
     .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora)) || String(a.periodo).localeCompare(String(b.periodo)));
-  const espacamentoMinimoEvento = 130;
-  W = Math.max(larguraVisivel, 68 + 18 + Math.max(0, eventos.length - 1) * espacamentoMinimoEvento);
-  atualizarTamanhoSvg(W);
-  const indiceEvento = new Map(eventos.map((evento, index) => [evento.chave, index]));
-  const indicesAcumulados = calcularIndicesAcumuladosQuesitos(registros, suficiencia?.avaliacoesEsperadas);
-  const series = quesitos.map(([id, titulo]) => ({
-    id,
-    titulo,
-    cor: coresQuesitos.get(id),
-    pontos: registros
-      .filter(item => String(item.quesito_id) === id)
-      .map(item => {
-        const indice = indicesAcumulados.get(chaveIndiceQuesitoEvolucao(item));
-        if (indice === undefined) return null;
-        const eventoIndex = indiceEvento.get(chaveRegistroEvolucao(item));
-        return eventoIndex === undefined ? null : { item, eventoIndex, indice };
-      })
-      .filter(Boolean)
-      .sort((a, b) => a.eventoIndex - b.eventoIndex),
-  })).filter(serie => serie.pontos.length);
-  if (!series.length) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#7b8b81" font-size="13">Sem avaliações válidas para o filtro selecionado</text>`;
-    return;
-  }
-  const left = 68, right = 18, top = 20, bottom = 46, plotW = W - left - right, plotH = H - top - bottom;
-  const posicaoEvento = index => eventos.length === 1 ? left + plotW / 2 : left + (index / (eventos.length - 1)) * plotW;
-  const y = indice => top + plotH - (indice / 100) * plotH;
+  const espacamentoMinimoEvento = 130 / escalaSvg;
+  W = Math.max(larguraVisivel, left + right + Math.max(0, eventos.length - 1) * espacamentoMinimoEvento);
+  atualizarLarguraSvg();
+  const plotW = W - left - right, plotH = H - top - bottom;
+  const posicaoEvento = index => eventos.length === 1 ? left : left + (index / (eventos.length - 1)) * plotW;
+  const quesitosPorEventoNivel = new Map();
+  registros.forEach(item => {
+    const chave = `${chaveEvento(item)}|${niveis[item.avaliacao]}`;
+    if (!quesitosPorEventoNivel.has(chave)) quesitosPorEventoNivel.set(chave, new Set());
+    quesitosPorEventoNivel.get(chave).add(String(item.quesito_id));
+  });
+  const nivelVisual = item => {
+    const nivel = niveis[item.avaliacao];
+    const ids = [...(quesitosPorEventoNivel.get(`${chaveEvento(item)}|${nivel}`) || [])]
+      .sort((idA, idB) => quesitos.findIndex(([id]) => id === idA) - quesitos.findIndex(([id]) => id === idB));
+    if (ids.length <= 1) return nivel;
+    const indice = ids.indexOf(String(item.quesito_id));
+    return nivel + (indice - (ids.length - 1) / 2) * Math.min(0.1, 0.4 / (ids.length - 1));
+  };
   const horaFormatada = valor => {
     const match = String(valor || '').match(/(?:\d{4}-\d{2}-\d{2}[ T])?(\d{2}:\d{2})/);
     return match ? match[1] : '--:--';
   };
   const periodoFormatado = periodo => periodo === 'tarde' ? 'Tarde' : 'Manhã';
+  const y = level => top + plotH - level / 3 * plotH;
   let parts = '';
-  escalaOperacionalDesempenho.forEach(faixa => {
-    const ySuperior = y(faixa.maximo);
-    const yInferior = y(faixa.minimo);
-    parts += `<rect x="${left}" y="${ySuperior}" width="${plotW}" height="${yInferior - ySuperior}" fill="${faixa.cor}" fill-opacity="0.07"/>`;
+  [3, 2, 1, 0].forEach(level => {
+    parts += `<line x1="${left}" y1="${y(level)}" x2="${W - right}" y2="${y(level)}" stroke="#dfe6df" stroke-width="1"/>`;
   });
-  for (let indice = 0; indice <= 100; indice += 10) {
-    const posicao = y(indice);
-    parts += `<line x1="${left}" y1="${posicao}" x2="${W - right}" y2="${posicao}" stroke="#dfe6df" stroke-width="1"/><text x="${left - 10}" y="${posicao + 4}" text-anchor="end" fill="#718077" font-size="13">${indice}%</text>`;
-  }
+  [['Bom', 2.5], ['Neutro', 1.5], ['Ruim', 0.5]].forEach(([label, level]) => {
+    parts += `<text x="${left - 18}" y="${y(level) + 4}" text-anchor="end" fill="#718077" font-size="11">${label}</text>`;
+  });
   eventos.forEach((evento, index) => {
     const posicao = posicaoEvento(index);
     const dataLabel = `${evento.data.slice(8, 10)}/${evento.data.slice(5, 7)}`;
     const ancoragem = index === 0 ? 'start' : index === eventos.length - 1 ? 'end' : 'middle';
-    parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-family="Poppins, Arial, sans-serif" font-size="13"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="15">${periodoFormatado(evento.periodo)}</tspan></text>`;
+    const tamanhoFonte = eventos.length > 8 ? 8 : 9;
+    parts += `<line x1="${posicao}" y1="${H - bottom + 2}" x2="${posicao}" y2="${H - bottom + 7}" stroke="#cbd8ce" stroke-width="1"/><text x="${posicao}" y="${H - 22}" text-anchor="${ancoragem}" fill="#718077" font-size="${tamanhoFonte}"><tspan x="${posicao}" dy="0">${dataLabel} ${horaFormatada(evento.hora)}</tspan><tspan x="${posicao}" dy="11">${periodoFormatado(evento.periodo)}</tspan></text>`;
   });
-  const pontosNoMesmoNivel = new Map();
-  series.forEach(serie => serie.pontos.forEach(ponto => {
-    const chave = `${ponto.eventoIndex}|${Math.round(ponto.indice)}`;
-    if (!pontosNoMesmoNivel.has(chave)) pontosNoMesmoNivel.set(chave, []);
-    pontosNoMesmoNivel.get(chave).push(serie.id);
-  }));
-  const yVisual = (serie, ponto) => {
-    const ids = pontosNoMesmoNivel.get(`${ponto.eventoIndex}|${Math.round(ponto.indice)}`) || [];
-    if (ids.length <= 1) return ponto.indice;
-    const posicaoSerie = ids.indexOf(serie.id);
-    const passo = Math.min(4, 18 / (ids.length - 1));
-    const percentualArredondado = Math.round(ponto.indice);
-    const posicaoVisual = percentualArredondado <= 5
-      ? ponto.indice + posicaoSerie * passo
-      : percentualArredondado >= 95
-        ? ponto.indice - posicaoSerie * passo
-        : ponto.indice + (posicaoSerie - (ids.length - 1) / 2) * passo;
-    return Math.max(0, Math.min(100, posicaoVisual));
-  };
-  series.forEach(serie => {
-    const coordenadas = serie.pontos.map(ponto => `${posicaoEvento(ponto.eventoIndex)},${y(yVisual(serie, ponto))}`);
-    if (coordenadas.length === 1) {
-      const ponto = serie.pontos[0];
-      const x = posicaoEvento(ponto.eventoIndex);
-      parts += `<line x1="${x - 8}" y1="${y(yVisual(serie, ponto))}" x2="${x + 8}" y2="${y(yVisual(serie, ponto))}" stroke="${serie.cor}" stroke-width="1" stroke-linecap="round"/>`;
-    } else {
-      parts += `<polyline points="${coordenadas.join(' ')}" fill="none" stroke="${serie.cor}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`;
-    }
-    serie.pontos.forEach(ponto => {
-      const status = interpretarIndiceDesempenho(ponto.indice);
-      const titulo = `${escapeEvolucao(serie.titulo)} · ${ponto.item.data} ${horaFormatada(ponto.item.data_hora_registro)} · ${periodoFormatado(ponto.item.periodo)}: ${ponto.indice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% · ${status.descricao} (${status.faixa})`;
-      parts += `<circle cx="${posicaoEvento(ponto.eventoIndex)}" cy="${y(yVisual(serie, ponto))}" r="7" fill="transparent" stroke="none"><title>${titulo}</title></circle>`;
+  quesitos.forEach(([id, titulo]) => {
+    const serie = registros.filter(item => String(item.quesito_id) === id)
+      .sort((a, b) => eventos.findIndex(evento => evento.chave === chaveEvento(a)) - eventos.findIndex(evento => evento.chave === chaveEvento(b)));
+    const coordenadas = serie.map(item => {
+      const evento = eventos.findIndex(itemEvento => itemEvento.chave === chaveEvento(item));
+      return `${posicaoEvento(evento)},${y(nivelVisual(item) + 0.5)}`;
     });
+    const cor = coresQuesitos.get(id);
+    if (coordenadas.length === 1) {
+      const [x, pontoY] = coordenadas[0].split(',').map(Number);
+      parts += `<line x1="${x - 8}" y1="${pontoY}" x2="${x + 8}" y2="${pontoY}" stroke="${cor}" stroke-width="3" stroke-linecap="round"/>`;
+    } else {
+      parts += `<polyline points="${coordenadas.join(' ')}" fill="none" stroke="${cor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
   });
   svg.innerHTML = parts;
+  const linhas = quesitos.map(([id, titulo]) => {
+    const serie = registros.filter(item => String(item.quesito_id) === id);
+    const diferenca = niveis[serie[serie.length - 1].avaliacao] - niveis[serie[0].avaliacao];
+    return `${escapeEvolucao(titulo)}: ${diferenca > 0 ? 'melhora' : diferenca < 0 ? 'piora' : 'estável'}`;
+  });
+  tendenciaEl.innerHTML = `<strong>Tendência geral:</strong><br>${linhas.join('<br>')}`;
+  if (eixo) eixo.textContent = 'Registros: data, hora e período';
 }
 
 function criarLinhasDetalhamentoEvolucao(registros, avaliacoesEsperadas) {
@@ -854,7 +689,6 @@ function gerarRelatorioEvolucao() {
   }
 
   const periodoSelecionado = document.getElementById('evolucao-periodo')?.value || '__todos';
-  const periodoGrafico = document.getElementById('evolucao-grafico-periodo')?.value || 'semanal';
   const inicio = document.getElementById('evolucao-inicio')?.value || '';
   const fim = document.getElementById('evolucao-fim')?.value || '';
   const registros = evolucaoTabelaRegistrosVisiveis;
@@ -862,8 +696,7 @@ function gerarRelatorioEvolucao() {
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
   const quesito = document.getElementById('evolucao-quesito')?.selectedOptions[0]?.textContent || 'Todos os quesitos';
   const periodoTexto = periodoSelecionado === '__todos' ? 'Todos os períodos' : periodoSelecionado === 'manha' ? 'Manhã' : 'Tarde';
-  const periodoGraficoTexto = { diario: 'Diário', semanal: 'Semanal', mensal: 'Mensal', bimestral: 'Bimestral', semestral: 'Semestral', anual: 'Anual' }[periodoGrafico] || 'Semanal';
-  const periodo = `${periodoGraficoTexto} · ${periodoTexto} | ${inicio || fim ? `${formatDateBR(inicio)} a ${formatDateBR(fim)}` : 'Todos os registros disponíveis'}`;
+  const periodo = `${periodoTexto} | ${inicio || fim ? `${formatDateBR(inicio)} a ${formatDateBR(fim)}` : 'Todos os registros disponíveis'}`;
   const linhasEvolucao = criarLinhasDetalhamentoEvolucao(registros, evolucaoTabelaAvaliacoesEsperadas);
   const tabela = linhasEvolucao.length
     ? linhasEvolucao.map(item => `<tr><td>${escapeHtmlRelatorio(item.intervalo)}</td><td>${escapeHtmlRelatorio(item.periodoFormatado)}</td><td>${escapeHtmlRelatorio(item.quesito)}</td><td>${escapeHtmlRelatorio(item.tendencia)}</td><td>${formatDateBR(item.data)}${item.hora ? ` ${escapeHtmlRelatorio(item.hora)}` : ''} — ${formatarPercentualEvolucao(item.indice)}% · ${escapeHtmlRelatorio(item.movimento)}</td></tr>`).join('')
@@ -1438,23 +1271,8 @@ function excluirAvaliacaoAtual(registroId, periodo) {
 
 document.addEventListener('DOMContentLoaded', () => {
   inicializarModoEscuro();
-  document.getElementById('evolucao-grafico-expandir')?.addEventListener('click', alternarGraficoExpandido);
-  document.addEventListener('fullscreenchange', () => {
-    const stage = document.getElementById('evolucao-grafico-mobile-stage');
-    if (document.fullscreenElement !== stage && stage) {
-      stage.classList.remove('is-expanded-fallback', 'is-landscape-fallback');
-      document.documentElement.classList.remove('chart-expanded');
-      document.body.classList.remove('chart-expanded');
-      if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
-    }
-    atualizarControleGraficoExpandido();
-  });
   document.getElementById('evolucao-aluno')?.addEventListener('change', () => { atualizarQuesitosEvolucao(); renderRelatorioEvolucao(); });
   document.getElementById('evolucao-quesito')?.addEventListener('change', renderRelatorioEvolucao);
-  document.getElementById('evolucao-grafico-periodo')?.addEventListener('change', () => {
-    atualizarFiltrosPeriodoEvolucao();
-    renderRelatorioEvolucao();
-  });
   document.querySelectorAll('input[name="evolucao-periodo"]').forEach(checkbox => {
     checkbox.addEventListener('change', () => {
       const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];

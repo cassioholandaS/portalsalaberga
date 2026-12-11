@@ -907,14 +907,10 @@
     .evolucao-filtros .inp { font:13px 'Poppins',sans-serif; }
     .evolucao-periodo-controles { display:flex; gap:18px; align-items:center; min-height:42px; padding:0 2px; }
     .evolucao-periodo-controle { display:flex; align-items:center; gap:7px; color:var(--text); cursor:pointer; font:12px 'Poppins',sans-serif; }
-    .evolucao-periodo-controle.is-disabled { color:var(--text-muted); cursor:not-allowed; }
-    .evolucao-periodo-controle.is-disabled input { cursor:not-allowed; }
     .evolucao-gerar-relatorio { grid-column:1 / -1; width:100%; justify-content:center; }
-    .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:stretch; min-width:0; }
+    .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:22px; align-items:stretch; min-width:0; }
     .evolucao-grafico-layout > div:first-child { min-width:0; }
-    .evolucao-grafico-box { display:flex; flex-direction:column; width:100%; height:360px; min-width:0; max-width:none; padding:14px 16px 8px; border:1px solid rgba(7,91,45,.16); border-radius:8px; background:#fff; }
-    .evolucao-grafico-mobile-stage { min-width:0; }
-    .evolucao-grafico-expandir { display:none; }
+    .evolucao-grafico-box { display:flex; flex-direction:column; width:100%; height:440px; min-width:0; max-width:none; padding:14px 16px 8px; border:1px solid rgba(7,91,45,.16); border-radius:8px; background:#fff; }
     .evolucao-grafico-titulo { color:#59675e; font-size:19px; font-weight:500; text-align:center; margin-bottom:4px; }
     html[data-theme="dark"] .evolucao-grafico-titulo { color:#f3f4f6; font-weight:600; }
     .evolucao-grafico-viewport {
@@ -962,40 +958,20 @@
     html[data-theme="dark"] .evolucao-tabela-alternador button { color:#b9c9be; }
     html[data-theme="dark"] .evolucao-tabela-alternador button.is-active { border-color:#1fae5a; background:#1fae5a; color:#fff; }
     .evolucao-grafico-legenda {
-      display:grid;
-      grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
-      align-items:start;
-      gap:8px 14px;
-      width:100%;
-      max-width:640px;
-      padding:10px 12px;
+      display:flex;
+      flex-direction:column;
+      min-height:290px;
+      justify-content:flex-start;
+      padding:12px 14px 10px;
       border:1px solid rgba(7,91,45,0.08);
-      border-radius:12px;
-      background:var(--surface2);
-      align-self:flex-start;
-      min-height:0;
+      border-radius:8px;
+      background:rgba(132,176,145,.08);
     }
-    .evolucao-filtros-coluna .evolucao-grafico-legenda {
-      grid-template-columns:1fr;
-      width:100%;
-      max-width:none;
-      align-self:stretch;
-    }
-    .evolucao-legenda-quesitos,
-    .evolucao-legenda-escala { min-width:0; }
     #evolucao-legenda {
       display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:5px 8px;
-      margin-bottom:0;
-      min-width:0;
-    }
-    #evolucao-escala-legenda {
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:5px 8px;
-      margin-bottom:0;
-      min-width:0;
+      gap:0;
+      margin-bottom:10px;
+      flex:1;
     }
     @media (min-width:769px) {
       .content.content--avaliacao {
@@ -1019,8 +995,7 @@
         overflow-y:auto;
         scrollbar-gutter:stable;
       }
-      #page-relatorios .evolucao-filtros-coluna #evolucao-legenda,
-      #page-relatorios .evolucao-filtros-coluna #evolucao-escala-legenda { grid-template-columns:1fr; }
+      #page-relatorios #evolucao-legenda { grid-template-columns:1fr; }
       #page-avaliacao .avaliacao-aluno-card {
         height:auto;
         align-self:start;
@@ -1123,12 +1098,12 @@
       }
       #page-relatorios .evolucao-grafico-layout {
         flex:0 0 auto;
-        grid-template-columns:minmax(0,1fr);
-        gap:12px;
+        grid-template-columns:minmax(0,1fr) 250px;
+        gap:14px;
       }
       #page-relatorios .evolucao-grafico-layout > div:first-child { min-height:0; height:auto; }
-      #page-relatorios .evolucao-grafico-box { flex:0 0 360px; height:360px; }
-      #page-relatorios .evolucao-grafico-legenda { align-self:flex-start; width:100%; max-width:640px; min-height:0; height:auto; padding:10px; }
+      #page-relatorios .evolucao-grafico-box { flex:0 0 440px; height:440px; }
+      #page-relatorios .evolucao-grafico-legenda { align-self:stretch; width:100%; min-height:290px; height:auto; padding:10px; }
       #page-relatorios #evolucao-legenda { gap:5px; }
       #page-relatorios #evolucao-legenda > div { margin-bottom:0 !important; }
       #page-relatorios .evolucao-tabela-alternador-wrap { margin:0; padding-top:0; }
@@ -1235,10 +1210,9 @@
       .evolucao-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .evolucao-grafico-layout { grid-template-columns:1fr; gap:14px; }
       .evolucao-grafico-box { max-width:none; }
-      .evolucao-grafico-legenda { grid-template-columns:1fr; max-width:none; }
+      .evolucao-grafico-legenda { max-width:none; }
       .evolucao-tabela-alternador-wrap { width:100%; }
-      #evolucao-legenda,
-      #evolucao-escala-legenda { grid-template-columns:1fr; }
+      #evolucao-legenda { grid-template-columns:1fr; }
       .evolucao-grafico-titulo { font-size:16px; }
       .perfil-aluno-relatorio { display:block; height:auto !important; max-height:none; overflow:visible; }
       .perfil-aluno-relatorio > .perfil-tab-content { overflow:visible; }
@@ -1405,69 +1379,6 @@
       .cal-cell { min-height:64px; padding:4px; }
       .cal-cell > * { max-width:100%; }
       .ev-chip { font-size:9px; }
-      .evolucao-grafico-mobile-stage { position:relative; }
-      .evolucao-grafico-expandir {
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        gap:7px;
-        width:100%;
-        min-height:40px;
-        margin-top:8px;
-        padding:8px 12px;
-        border:1px solid rgba(0,143,69,.28);
-        border-radius:10px;
-        background:rgba(0,166,81,.08);
-        color:var(--c1);
-        font:600 12px 'Poppins',sans-serif;
-        cursor:pointer;
-      }
-      .evolucao-grafico-mobile-stage:fullscreen,
-      .evolucao-grafico-mobile-stage.is-expanded-fallback {
-        position:fixed;
-        inset:0;
-        z-index:10000;
-        display:flex;
-        width:100vw;
-        height:100dvh;
-        max-width:none;
-        flex-direction:column;
-        justify-content:center;
-        gap:8px;
-        padding:12px;
-        background:var(--bg);
-      }
-      .evolucao-grafico-mobile-stage:fullscreen .evolucao-grafico-box,
-      .evolucao-grafico-mobile-stage.is-expanded-fallback .evolucao-grafico-box {
-        flex:1 1 auto;
-        width:100%;
-        height:auto;
-        min-height:0;
-      }
-      .evolucao-grafico-mobile-stage:fullscreen .evolucao-grafico-expandir,
-      .evolucao-grafico-mobile-stage.is-expanded-fallback .evolucao-grafico-expandir {
-        position:absolute;
-        top:max(12px, env(safe-area-inset-top));
-        right:max(12px, env(safe-area-inset-right));
-        z-index:1;
-        width:auto;
-        min-height:38px;
-        margin:0;
-        padding:7px 12px;
-        background:var(--surface);
-      }
-      @media (orientation:portrait) {
-        .evolucao-grafico-mobile-stage.is-landscape-fallback .evolucao-grafico-box {
-          position:absolute;
-          top:50%;
-          left:50%;
-          width:100vw;
-          height:100dvh;
-          transform:translate(-50%,-50%) rotate(90deg);
-        }
-      }
-      html.chart-expanded,
-      body.chart-expanded { overflow:hidden !important; }
     }
 
     @media (max-width: 420px) {
@@ -2183,7 +2094,6 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
           <div><label class="lbl" for="evolucao-aluno">Aluno</label><select id="evolucao-aluno" class="inp"></select></div>
           <?php endif; ?>
           <div><label class="lbl" for="evolucao-quesito">Quesito</label><select id="evolucao-quesito" class="inp"><option value="__todos">Todos os quesitos</option></select></div>
-          <div><label class="lbl" for="evolucao-grafico-periodo">Janela do gráfico</label><select id="evolucao-grafico-periodo" class="inp"><option value="diario">Diário</option><option value="semanal" selected>Semanal</option><option value="mensal">Mensal</option><option value="bimestral">Bimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option></select></div>
           <div>
             <span class="lbl">Período</span>
             <div class="evolucao-periodo-controles">
@@ -2204,16 +2114,6 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             <i class="bi bi-file-earmark-pdf"></i> Gerar relatório
           </button>
         </div>
-        <div class="evolucao-grafico-legenda">
-          <div class="evolucao-legenda-quesitos">
-            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Linhas por quesito</div>
-            <div id="evolucao-legenda"></div>
-          </div>
-          <div class="evolucao-legenda-escala">
-            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin:2px 0 6px">Faixas · escala operacional</div>
-            <div id="evolucao-escala-legenda"></div>
-          </div>
-        </div>
       </div>
       <div class="card" style="padding:20px">
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
@@ -2226,19 +2126,19 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
         <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
         <div class="evolucao-grafico-layout">
           <div>
-            <div class="evolucao-grafico-mobile-stage" id="evolucao-grafico-mobile-stage">
-              <div class="evolucao-grafico-box">
-                <div class="evolucao-grafico-titulo">Evolução dos quesitos por período</div>
-                <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Cada linha acumula os resultados do quesito na janela selecionada, comparando-os com o total esperado de avaliações. A tabela abaixo mostra o percentual acumulado em cada registro.</div>
-                <div class="evolucao-grafico-viewport" id="evolucao-grafico-viewport" tabindex="0" aria-label="Gráfico de evolução. Use a rolagem horizontal para consultar todos os registros.">
-                  <svg id="evolucao-grafico" viewBox="0 0 760 320" preserveAspectRatio="none"></svg>
-                </div>
-                <div class="evolucao-grafico-eixo" id="evolucao-grafico-eixo">Registros: data, hora e período</div>
+            <div class="evolucao-grafico-box">
+              <div class="evolucao-grafico-titulo">Evolução por período</div>
+              <div style="font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:9px">Feliz corresponde a Bom, neutro a Neutro e triste a Ruim.</div>
+              <div class="evolucao-grafico-viewport" id="evolucao-grafico-viewport" tabindex="0" aria-label="Gráfico de evolução. Use a rolagem horizontal para consultar todos os registros.">
+                <svg id="evolucao-grafico" viewBox="0 0 760 320"></svg>
               </div>
-              <button type="button" class="evolucao-grafico-expandir" id="evolucao-grafico-expandir" aria-controls="evolucao-grafico" aria-pressed="false">
-                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Expandir gráfico</span>
-              </button>
+              <div class="evolucao-grafico-eixo" id="evolucao-grafico-eixo">Registros: data, hora e período</div>
             </div>
+          </div>
+          <div class="evolucao-grafico-legenda">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px">Linhas por quesito</div>
+            <div id="evolucao-legenda"></div>
+            <div id="evolucao-tendencia" style="margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(0,166,81,.08);font-size:11px;line-height:1.5"></div>
           </div>
         </div>
         <div class="evolucao-tabela-controles">
