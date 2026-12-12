@@ -223,7 +223,10 @@ function go(page, sid, persistirNavegacao = true) {
   if (page === 'usuarios')  carregarUsuarios();
   if (page === 'quesitos')  carregarQuesitos();
   if (page === 'condicoes') carregarCondicoes();
-  if (page === 'relatorios') carregarRelatoriosEvolucao();
+  if (page === 'relatorios') {
+    selecionarTodosPeriodosEvolucao();
+    carregarRelatoriosEvolucao();
+  }
   if (page === 'avaliacao') carregarPaginaAvaliacao();
   if (page === 'cadastrar') carregarOpcoesAluno();
   if (page === 'registro-apoio') renderAlunosRegistroApoio();
@@ -328,17 +331,15 @@ function renderRelatorioEvolucao() {
   const alunoId = document.getElementById('evolucao-aluno')?.value;
   const quesitoId = document.getElementById('evolucao-quesito')?.value || '__todos';
   const periodo = document.getElementById('evolucao-periodo')?.value || '__todos';
-  const inicio = document.getElementById('evolucao-inicio')?.value || '';
-  const fim = document.getElementById('evolucao-fim')?.value || '';
+  const inicio = normalizarDataFiltroEvolucao(document.getElementById('evolucao-inicio')?.value);
+  const fim = normalizarDataFiltroEvolucao(document.getElementById('evolucao-fim')?.value);
   const aluno = students.find(student => String(student.id) === String(alunoId));
   const registros = evolucaoRegistros.filter(item => String(item.aluno_id) === String(alunoId)
     && (quesitoId === '__todos' || String(item.quesito_id) === String(quesitoId))
     && (periodo === '__todos' || String(item.periodo) === periodo)
-    && (!inicio || item.data >= inicio)
-    && (!fim || item.data <= fim));
+    && registroDentroIntervaloEvolucao(item.data, inicio, fim));
   const frequencias = evolucaoFrequencias.filter(item => String(item.aluno_id) === String(alunoId)
-    && (!inicio || item.data >= inicio)
-    && (!fim || item.data <= fim));
+    && registroDentroIntervaloEvolucao(item.data, inicio, fim));
   const faltas = frequencias.filter(item => Number(item.presente) === 0);
   const nomeEl = document.getElementById('evolucao-aluno-nome');
   const metaEl = document.getElementById('evolucao-aluno-meta');
@@ -363,6 +364,18 @@ function renderRelatorioEvolucao() {
   renderTabelaEvolucao(registros, frequencias, avaliacoesEsperadas);
 }
 
+function normalizarDataFiltroEvolucao(data) {
+  const correspondencia = String(data || '').match(/^(\d{4}-\d{2}-\d{2})(?:$|[T\s])/);
+  return correspondencia ? correspondencia[1] : '';
+}
+
+function registroDentroIntervaloEvolucao(data, inicio, fim) {
+  const dataRegistro = normalizarDataFiltroEvolucao(data);
+  return Boolean(dataRegistro)
+    && (!inicio || dataRegistro >= inicio)
+    && (!fim || dataRegistro <= fim);
+}
+
 function atualizarFiltrosPeriodoEvolucao() {
   const periodos = [...document.querySelectorAll('input[name="evolucao-periodo"]')];
   const selecionados = periodos.filter(opcao => opcao.checked);
@@ -370,6 +383,30 @@ function atualizarFiltrosPeriodoEvolucao() {
   if (hiddenPeriodo) {
     hiddenPeriodo.value = selecionados.length === periodos.length ? '__todos' : selecionados[0]?.value || '__todos';
   }
+}
+
+function selecionarTodosPeriodosEvolucao() {
+  document.querySelectorAll('input[name="evolucao-periodo"]').forEach(opcao => {
+    opcao.checked = true;
+  });
+  atualizarFiltrosPeriodoEvolucao();
+}
+
+function limparFiltrosEvolucao() {
+  const alunoSelect = document.getElementById('evolucao-aluno');
+  if (alunoSelect?.tagName === 'SELECT') alunoSelect.selectedIndex = 0;
+
+  atualizarQuesitosEvolucao();
+  const quesitoSelect = document.getElementById('evolucao-quesito');
+  if (quesitoSelect) quesitoSelect.value = '__todos';
+
+  const inicio = document.getElementById('evolucao-inicio');
+  const fim = document.getElementById('evolucao-fim');
+  if (inicio) inicio.value = '';
+  if (fim) fim.value = '';
+
+  selecionarTodosPeriodosEvolucao();
+  renderRelatorioEvolucao();
 }
 
 function observarRedimensionamentoGrafico() {
@@ -481,6 +518,8 @@ function desenharGraficoEvolucao(registros) {
     ? 'Índice geral ponderado por peso e valência (0% a 100%).'
     : 'Feliz corresponde a Bom, neutro a Neutro e triste a Ruim.';
   if (tituloLegenda) tituloLegenda.textContent = todosQuesitos ? 'Escala operacional' : 'Linhas por quesito';
+  const inicioSelecionado = normalizarDataFiltroEvolucao(document.getElementById('evolucao-inicio')?.value);
+  const fimSelecionado = normalizarDataFiltroEvolucao(document.getElementById('evolucao-fim')?.value);
   const H = 320;
   const dimensoesSvg = svg.getBoundingClientRect();
   const escalaSvg = dimensoesSvg.height > 0 ? dimensoesSvg.height / H : 1;
@@ -488,12 +527,19 @@ function desenharGraficoEvolucao(registros) {
   const larguraVisivel = (dimensoesViewport?.width || dimensoesSvg.width || 760) / escalaSvg;
   const left = 64, right = 18, top = 20, bottom = 46;
   let W = larguraVisivel;
+  const formatarDataEixo = data => `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
+  const atualizarTextoEixo = () => {
+    if (!eixo) return;
+    const intervalo = inicioSelecionado || fimSelecionado
+      ? `Intervalo selecionado: ${inicioSelecionado ? formatarDataEixo(inicioSelecionado) : 'início disponível'} a ${fimSelecionado ? formatarDataEixo(fimSelecionado) : 'último registro'} · pontos são avaliações encontradas`
+      : 'Registros: data, hora e período';
+    const rolagem = W > larguraVisivel + 1 ? ' · role horizontalmente para ver todos os pontos' : '';
+    eixo.textContent = `${intervalo}${rolagem}`;
+  };
   const atualizarLarguraSvg = () => {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.style.setProperty('--evolucao-grafico-largura', `${W * escalaSvg}px`);
-    if (eixo) eixo.textContent = W > larguraVisivel + 1
-      ? 'Registros: data, hora e período · role horizontalmente para ver todos os pontos'
-      : 'Registros: data, hora e período';
+    atualizarTextoEixo();
   };
   atualizarLarguraSvg();
   const niveis = { triste: 0, neutro: 1, feliz: 2 };
@@ -611,7 +657,7 @@ function desenharGraficoEvolucao(registros) {
           ? 'piora'
           : 'estável';
     tendenciaEl.innerHTML = `<strong>Tendência geral:</strong> ${tendencia}`;
-    if (eixo) eixo.textContent = 'Registros: data, hora e período';
+    atualizarTextoEixo();
     return;
   }
   const quesitosPorEventoNivel = new Map();

@@ -907,7 +907,8 @@
     .evolucao-filtros .inp { font:13px 'Poppins',sans-serif; }
     .evolucao-periodo-controles { display:flex; gap:18px; align-items:center; min-height:42px; padding:0 2px; }
     .evolucao-periodo-controle { display:flex; align-items:center; gap:7px; color:var(--text); cursor:pointer; font:12px 'Poppins',sans-serif; }
-    .evolucao-gerar-relatorio { grid-column:1 / -1; width:100%; justify-content:center; }
+    .evolucao-gerar-relatorio,
+    .evolucao-limpar-filtros { grid-column:1 / -1; width:100%; justify-content:center; }
     .evolucao-grafico-layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:22px; align-items:stretch; min-width:0; }
     .evolucao-grafico-layout > div:first-child { min-width:0; }
     .evolucao-grafico-box { display:flex; flex-direction:column; width:100%; height:440px; min-width:0; max-width:none; padding:14px 16px 8px; border:1px solid rgba(7,91,45,.16); border-radius:8px; background:#fff; }
@@ -2098,7 +2099,7 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
             <span class="lbl">Período</span>
             <div class="evolucao-periodo-controles">
               <label class="evolucao-periodo-controle">
-                <input type="checkbox" name="evolucao-periodo" value="manha" class="evolucao-periodo-checkbox">
+                <input type="checkbox" name="evolucao-periodo" value="manha" class="evolucao-periodo-checkbox" checked>
                 <span>Manhã</span>
               </label>
               <label class="evolucao-periodo-controle">
@@ -2106,10 +2107,13 @@ $fotoUsuario = $_SESSION['foto'] ?? null;
                 <span>Tarde</span>
               </label>
             </div>
-            <input type="hidden" id="evolucao-periodo" value="tarde">
+            <input type="hidden" id="evolucao-periodo" value="__todos">
           </div>
           <div><label class="lbl" for="evolucao-inicio">De</label><input id="evolucao-inicio" type="date" class="inp" max="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"></div>
           <div><label class="lbl" for="evolucao-fim">Até</label><input id="evolucao-fim" type="date" class="inp" max="<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>"></div>
+          <button type="button" class="btn-g evolucao-limpar-filtros" onclick="limparFiltrosEvolucao()" title="Restaurar os filtros para as opções padrão" aria-label="Limpar todos os filtros">
+            <i class="bi bi-eraser"></i> Limpar filtros
+          </button>
           <button type="button" class="btn-p evolucao-gerar-relatorio" onclick="gerarRelatorioEvolucao()" title="Gerar relatório dos filtros atuais">
             <i class="bi bi-file-earmark-pdf"></i> Gerar relatório
           </button>
